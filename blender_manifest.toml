@@ -1,0 +1,36 @@
+schema_version = "1.0.0"
+
+id = "riso_rig"
+version = "1.0.0"
+name = "RISO Rig"
+tagline = "Rigging add-on for humanoid characters"
+maintainer = "Sori"
+type = "add-on"
+
+blender_version_min = "5.0.0"
+
+# 코드: GPL-3.0-or-later · 그림·데이터 에셋(피커 바디 그림, 설명서 그림, 테스트 키 JSON): CC0-1.0
+license = [
+  "SPDX:GPL-3.0-or-later",
+  "SPDX:CC0-1.0",
+]
+copyright = [
+  "2026 Sori",
+]
+
+[permissions]
+files = "Import and export FBX, JSON and log files"
+clipboard = "Copy guide position output to the clipboard"
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  "*.pyc",
+  "/.git/",
+  "/picker/tests/",
+  "/.github/",
+  "/tools/",
+  "/dist/",
+  "/README.md",
+  "/.gitignore",
+]

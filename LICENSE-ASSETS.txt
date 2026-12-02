@@ -1,0 +1,15 @@
+RISO Rig — asset license
+
+Code (all .py files) is licensed under GPL-3.0-or-later (see LICENSE).
+
+The following assets are dedicated to the public domain under CC0 1.0 Universal
+(https://creativecommons.org/publicdomain/zero/1.0/):
+
+  picker/resources/body_default.svg
+  picker/resources/body_default.png
+  body_rig/resources/manual/skel_ring_3.png
+  body_rig/resources/manual/skel_ring_5.png
+  body_rig/resources/manual/skel_ring_joints.json
+  resources/maya/scale_test_keys.json
+
+Copyright (C) 2026 Sori
