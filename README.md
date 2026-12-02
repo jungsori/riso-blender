@@ -98,8 +98,8 @@ Characters and motions you rig or retarget follow their own licenses.
 
 ### 라이선스
 
-코드는 GPL-3.0-or-later입니다. [LICENSE](LICENSE)를 보세요. 사용, 수정, 판매 모두 자유이며, 수정한 것을 다른 사람에게 줄 때는 같은 GPL로 소스를 함께 공개해 주세요.
-피커 바디 그림, 설명서 그림, 테스트 키 데이터는 CC0-1.0입니다. [LICENSE-ASSETS.txt](LICENSE-ASSETS.txt)를 보세요.
+코드는 GPL-3.0-or-later입니다. [LICENSE](LICENSE)를 확인해주세요. 사용, 수정, 판매 모두 자유이며, 수정한 것을 다른 사람에게 줄 때는 같은 GPL로 소스를 함께 공개해 주세요.
+피커 바디 그림, 설명서 그림, 테스트 키 데이터는 CC0-1.0입니다. [LICENSE-ASSETS.txt](LICENSE-ASSETS.txt)를 확인해주세요.
 리깅하거나 리타겟하는 캐릭터와 모션의 사용 조건은 각자의 라이선스를 따릅니다.
 
 ---
