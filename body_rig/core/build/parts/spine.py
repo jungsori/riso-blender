@@ -98,6 +98,7 @@ class SpinePart:
                        p2=tr("사전등록") if shape in SPINE_IK_PRESETS else tr("사용자지정"),
                        p3=tr("World Origin 정렬" if world else "뼈 방향 배치")))
             ctx.prepare_custom(name, key, "WORLD" if world else "B")
+            ctx.request_flat(name)                   # 부모가 Pelvis(COG 없음)면 Pelvis 스케일을 받지 않게
             ctrls.append(name)
         ctx.log(tr("빌드: spine IK ({p0}개 컨트롤)", p0=len(ctrls)))
         self.ik = {"ctrls": ctrls, "idx": idx, "joints": list(joints)}
@@ -123,7 +124,8 @@ class SpinePart:
             off = f"MCH-{ctrl}_offset_local"
             ctx.new_bone(off, ebs[ctrl].head.copy(), ebs[ctrl].tail.copy(), ebs[ctrl].roll, None, "MCH")
             ebs[ctrl].parent = ebs[off]
-            self.switch.append((off, fk_last, ik_end))
+            # FK 마지막 컨트롤의 스케일은 옮기지 않는다(Maya판 parentConstraint — 위치·회전만)
+            self.switch.append((off, ctx.flat_target(fk_last, off), ik_end))
 
     @staticmethod
     def _ik_key(ctx, k):
@@ -147,7 +149,7 @@ class SpinePart:
         up = Vector((0.0, 0.0, CTRL_SCALE_X["spine"] * char_length(ctx)))
         ctx.new_bone(SET_LOCAL, pos, pos + up, 0.0, None, "MCH")
         ctx.new_bone(SET_CTRL, pos, pos + up, 0.0, SET_LOCAL, "CTRL")      # 월드 축(위·좌우·앞)
-        self.set = (SET_CTRL, SET_LOCAL, ctx.def_ctrl.get(mid))
+        self.set = (SET_CTRL, SET_LOCAL, ctx.flat_target(ctx.def_ctrl.get(mid), SET_LOCAL))
         ctx.prepare_custom(SET_CTRL, "spine_set", "A")
         ctx.log(tr("빌드: spine_Set_CTRL"))
 
@@ -160,6 +162,7 @@ class SpinePart:
             name = f"MCH-{j}_IK"
             ctx.copy_rest(name, j, mch[-1] if mch else parent, "MCH")
             mch.append(name)
+        ctx.request_flat(mch[0])                     # 부모가 Pelvis(COG 없음)면 Pelvis 스케일을 받지 않게
         # 커브 점: 각 관절 머리 + 마지막 관절 꼬리
         points = [ebs[j].head.copy() for j in joints] + [ebs[joints[-1]].tail.copy()]
         dist = [0.0]

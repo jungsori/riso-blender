@@ -932,18 +932,20 @@ class BodyUI:
         prefs = _prefs(context)
 
         def section(title, boxed=True):
-            """제목 + 상자. 버튼만 있는 구역(boxed=False)은 상자 없이 — 간결하게."""
-            layout.label(text=title)
-            return layout.box() if boxed else layout.column()
+            """제목 + 상자. 버튼만 있는 구역(boxed=False)은 상자 없이 — 간결하게. 구역 사이는 여백으로 띄운다."""
+            layout.separator(factor=1.2)
+            head = layout.column(align=True)        # 제목과 상자를 붙여서(제목-상자 사이 여백 좁게)
+            head.label(text=title)
+            return head.box() if boxed else head.column()
 
         from ...common.ui import draw_common_settings
         draw_common_settings(context, layout)          # 언어 · 로그 출력(공용 — Retarget Plugin Setting과 같은 값)
         box = section(tr("가이드 로케이터"))
         box.prop(st, "delete_guides", text=tr("가이드 로케이터 함께 지우기"))
-        # 최상위 노드 — Maya판처럼 예전 "글로벌 스케일" 묶음을 넓혀 업벡터를 함께(업벡터는 애드온 환경설정에 기억)
         box = section(tr("스킨 본 이름"))
         box.prop(st, "strip_def_prefix", text=tr("스킨 본 접두사 지우기 (DEF- · Def_ …)"))
-        box = section(tr("최상위 노드"))
+        # 리그 기준 — 글로벌 스케일 · 업벡터 · 굽힘 축(업벡터·굽힘 축은 애드온 환경설정에 기억)
+        box = section(tr("리그 기준"))
         box.prop(st, "global_scale_on", text=tr("글로벌 스케일 사용"))
         if prefs is not None:
             row = box.split(factor=0.3)
@@ -952,7 +954,13 @@ class BodyUI:
             row = box.split(factor=0.3)
             row.label(text=tr("굽힘 축"))
             row.row(align=True).prop(prefs, "bend_axis", expand=True)
-        box.operator("riso.export_engine_fbx", text=tr("엔진용 FBX 내보내기"), icon='EXPORT')
+        # 엔진 내보내기 — 한 상자 안에서 연한 소제목(FBX · 언리얼 컨트롤릭)으로 나눔
+        box = section(tr("엔진 내보내기"))
+        sub = box.column(align=True)                   # 소제목과 버튼을 붙여서(사이 여백 좁게)
+        _sub_heading(sub, "FBX")
+        sub.operator("riso.export_engine_fbx", text=tr("엔진용 FBX 내보내기"), icon='EXPORT')
+        box.separator(factor=0.8, type='LINE')
+        self._draw_unreal_export(context, box, prefs)
         # 축 판정 방식(Maya판 Primary·Secondary 판정)은 Blender판에서 쓰지 않음 — 뼈 방향은 Blender가 Y로 고정하고,
         # 굽힘 축은 위 '굽힘 축 (실험)'이 정한다(속성은 설정 파일 호환을 위해 남겨 둠)
         # 컨트롤 설정
@@ -1006,13 +1014,28 @@ class BodyUI:
         # 리그 테스트 — 엔진 스케일 애니메이션 확인 · 드라이버 구성 공개
         box = section(tr("리그 테스트"), boxed=False)
         col = box.column(align=True)
-        col.operator("riso.scale_test", text=tr("스케일 테스트 애니메이션"), icon='FULLSCREEN_ENTER')
-        col.operator("riso.scale_test_clear", text=tr("스케일 테스트 애니메이션 지우기"), icon='X')
+        col.operator("riso.scale_test", text=tr("스케일 애니메이션 테스트"), icon='FULLSCREEN_ENTER')
+        col.operator("riso.scale_test_clear", text=tr("스케일 애니메이션 테스트 지우기"), icon='X')
         box.operator("riso.list_drivers", text=tr("드라이버 목록 출력"), icon='DRIVER')
         info = box.row()
         info.active = False
         info.label(text=tr("데이터 버전: {p0}", p0=st.data_version))
 
+
+    @staticmethod
+    def _draw_unreal_export(context, box, prefs):
+        """언리얼 컨트롤릭 내보내기(Maya판 Plugin Setting '언리얼 컨트롤릭'과 같은 항목) — 엔진 내보내기 상자의 둘째 소제목. 저장 위치는 버튼을 누르면 파일 창에서(엔진용 FBX와 같게)."""
+        col = box.column(align=True)                   # 소제목과 버튼을 붙여서(사이 여백 좁게)
+        _sub_heading(col, tr("언리얼 컨트롤릭"))
+        col.operator("riso.export_unreal_control_rig", text=tr("언리얼 컨트롤릭 내보내기"), icon='FILE_SCRIPT')
+
+
+
+def _sub_heading(layout, text):
+    """상자 안 소제목 — 연한 회색 글씨(누를 수 없는 라벨)."""
+    r = layout.row()
+    r.active = False
+    r.label(text=text)
 
 
 def _ctrl_meta(arm):

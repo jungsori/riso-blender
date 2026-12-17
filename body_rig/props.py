@@ -56,6 +56,8 @@ class RISO_UIState(bpy.types.PropertyGroup):
         ("SNAKE", "snake_case", "upper_arm_l"),
         ("UPPER", "UPPER_CASE", "UPPERARM_L")))
     skel_sel: StringProperty(name="Selected", default="")      # 트리에서 고른 줄(표 키) — 그림의 그 관절 점을 강조
+    # 언리얼 컨트롤릭 내보내기 — 이번 Blender 실행에서 마지막으로 저장한 폴더(파일 창의 처음 폴더, 창 상태라 저장 안 됨)
+    ue_folder: StringProperty(name="Folder", default="", subtype='DIR_PATH', options={'HIDDEN', 'SKIP_SAVE'})
 
 
 # ── 분석 결과 ──

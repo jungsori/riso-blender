@@ -4,9 +4,11 @@ core/rig_checker.py — 리그 점검(Maya판 core/rig_checker.py 이식). 빌�
 
 기본 점검(읽기 전용)
   1. 바인드 구동     웨이트 있는 뼈가 리그(컨스트레인트·드라이버)로 구동되는지 — 부모만 따라가면 '주의'
+                   (눈 뼈는 Eye 컨트롤을 연결하지 않는 설계라 머리를 따라가는 것이 정상 — 주의에서 뺌)
   2. 바인드 자세     컨트롤이 기본값일 때 뼈 = 레스트(Blender는 레스트가 바인드 자세)
   3. 손가락          뼈 위치 = FK 컨트롤 / IK 마디(IKFK), 01·02 조준, 스케일 = FK·IK 섞기
-  4. 팔·다리 체인    Maya판 Prt_loc 점검의 Blender판 — 마디 끝이 다음 마디 머리에 닿는지(늘어나도), 조준
+  4. 팔·다리·Prt     Maya판 Prt_loc 점검의 Blender판 — 마디 끝이 다음 마디 머리에 닿는지(늘어나도), 조준.
+                   스파인·넥·헤드는 받는 본(MCH-{뼈}_Prt) 위치와 다음 마디 Prt 조준(실제 조준 축 × 뼈 스케일 기준)
   5. 컨트롤 기본값   잠기지 않고 드라이버 없는 채널에 남은 값(이동·회전 0, 스케일 1)
   6. 스킨 영향       웨이트 있는 버텍스 그룹이 컨트롤·MCH 본인지, 컨트롤·MCH 본의 Deform이 켜졌는지
   7. 사이클          Blender 의존 그래프 자신의 순환 판정(debug_relations_graphviz의 순환 관계 = red4)
@@ -102,12 +104,24 @@ def _infl(arm):
 
 
 # ── 기본 점검 ──────────────────────────────────────────────────────────
-def check_drive(arm, infl):
+def _eye_bones(st):
+    """눈 뼈(head 컴포넌트의 sub_joints 중 eye 이름) — Eye 컨트롤은 설계상 눈 뼈에 연결하지 않는다(Maya판과 같음).
+    머리를 그대로 따라가는 것이 정상이라 바인드 구동 점검의 '주의'에서 뺀다."""
+    from .build.guides import _eye_joints
+    out = set()
+    for c in getattr(st, "components", []) or []:
+        if c.comp_type == "head":
+            out.update(_eye_joints({"sub_joints": [j.name for j in c.sub_joints]}))
+    return out
+
+
+def check_drive(arm, infl, st=None):
     if not infl:
         return (1, tr("바인드 구동"), SKIP, tr("스킨이 없습니다"), [])
     drv = _driven_paths(arm)
     skel, rig = _real(arm)
-    und = []
+    eyes = _eye_bones(st) if st is not None else set()
+    und, eye_ok = [], []
     for n in infl:
         pb = skel.pose.bones[n]
         if rig is not skel:                               # 분리 구조: 스킨 뼈 → 리그 대리 본이 실제로 구동되는지
@@ -124,12 +138,15 @@ def check_drive(arm, infl):
             continue
         if any(p.startswith(f'pose.bones["{n_chk}"].') for p, _i in drv):
             continue
-        und.append(n)
-    st = PASS if not und else WARN
-    return (1, tr("바인드 구동"), st,
-            tr("웨이트 있는 뼈 {p0}개 중 직접 구동 {p1}개", p0=len(infl), p1=len(infl) - len(und))
-            + (tr(", 부모만 따라감 {p0}개", p0=len(und)) if und else ""),
-            [tr("{p0} — 부모만 따라감(직접 구동 없음)", p0=n) for n in sorted(und)])
+        (eye_ok if n in eyes else und).append(n)
+    st_ = PASS if not und else WARN
+    detail = [tr("{p0} — 부모만 따라감(직접 구동 없음)", p0=n) for n in sorted(und)]
+    detail += [tr("{p0} — 눈 뼈: 머리를 따라감(Eye 컨트롤은 연결하지 않음)", p0=n) for n in sorted(eye_ok)]
+    return (1, tr("바인드 구동"), st_,
+            tr("웨이트 있는 뼈 {p0}개 중 직접 구동 {p1}개", p0=len(infl), p1=len(infl) - len(und) - len(eye_ok))
+            + (tr(", 부모만 따라감 {p0}개", p0=len(und)) if und else "")
+            + (tr(", 눈 뼈 {p0}개(머리를 따라감)", p0=len(eye_ok)) if eye_ok else ""),
+            detail)
 
 
 def check_bind_pose(arm, infl, ctrl_dirty):
@@ -194,15 +211,25 @@ def check_fingers(arm, st):
 
 
 def check_chain(arm, st):
-    """Maya판 4. 팔·다리·Prt — Blender판엔 Prt_loc이 없어 같은 뜻으로: 체인 마디의 끝이 다음 마디 머리에 닿는지(레스트에서
-    닿아 있던 곳만 — 늘어나도 유지돼야 함), 다음 마디를 조준하는지."""
+    """Maya판 4. 팔·다리·Prt — 체인 마디의 끝이 다음 마디 머리에 닿는지(레스트에서 닿아 있던 곳만 — 늘어나도
+    유지돼야 함), 다음 마디를 조준하는지. 스파인·넥·헤드는 받는 본(Prt)이 있으면 그 기준으로: 뼈 머리 = Prt 머리,
+    조준 = 다음 마디 Prt 쪽. 조준 축은 뼈 축이 아니라 레스트에서 다음 마디를 향하던 뼈 로컬 방향 × 지금 뼈 스케일
+    (spine 끝 → 앞쪽 neck처럼 축에서 비켜 있어도 — Maya판 조준 축 aimVector 비교와 같음)."""
     P, B = arm.pose.bones, arm.data.bones
     bad, wp, wa, n = [], 0.0, 0.0, 0
+    prt_of = {}
+    for c in st.components:
+        if c.comp_type in ("spine", "head"):
+            for j in c.joints:
+                if j.name in P and f"MCH-{j.name}_Prt" in P:
+                    prt_of[j.name] = f"MCH-{j.name}_Prt"
     for c in st.components:
         if c.comp_type not in ("limb", "finger", "spine", "extra"):
             continue
         js = [j.name for j in c.joints if j.name in P]
         for a, b in zip(js, js[1:]):
+            if a in prt_of:
+                continue                                  # 받는 본이 있는 뼈는 아래 Prt 점검에서
             if B[b].parent is None or B[b].parent.name != a:
                 continue
             if (B[a].tail_local - B[b].head_local).length * CM > POS_TOL:
@@ -216,10 +243,31 @@ def check_chain(arm, st):
                 bad.append(tr("{p0} — 다음 마디({p1})와 위치 오차 {p2:.4f}", p0=a, p1=b, p2=d))
             if ang > ANG_TOL:
                 bad.append(tr("{p0} — 다음 마디 조준 오차 {p1:.3f}도", p0=a, p1=ang))
-    if not n:
-        return (4, tr("팔·다리 체인"), SKIP, tr("검사할 체인이 없습니다"), [])
-    return (4, tr("팔·다리 체인"), PASS if not bad else FAIL,
-            tr("마디 {p0}개 — 위치 {p1:.4f} / 조준 {p2:.3f}도", p0=n, p1=wp, p2=wa), bad)
+    n_prt = 0
+    for b, prt in prt_of.items():
+        n_prt += 1
+        d = (P[b].head - P[prt].head).length * CM
+        wp = max(wp, d)
+        if d > POS_TOL:
+            bad.append(tr("{p0} — Prt_loc과 위치 오차 {p1:.4f}", p0=b, p1=d))
+        aim = P.get(f"MCH-{b}_Aim")
+        con = aim.constraints.get("RISO_PrtAim") if aim is not None else None
+        nxt = con.subtarget if con is not None else None
+        nb = nxt[len("MCH-"):-len("_Prt")] if nxt and nxt.startswith("MCH-") and nxt.endswith("_Prt") else None
+        if not nb or nb not in B:
+            continue
+        rest = B[b].matrix_local.to_3x3().inverted() @ (B[nb].head_local - B[b].head_local)
+        v = P[nxt].head - P[b].head
+        exp = P[b].matrix.to_3x3() @ rest
+        if v.length > 1e-9 and exp.length > 1e-9:
+            ang = math.degrees(exp.angle(v))
+            wa = max(wa, ang)
+            if ang > ANG_TOL:
+                bad.append(tr("{p0} — 다음 마디 조준 오차 {p1:.3f}도", p0=b, p1=ang))
+    if not n and not n_prt:
+        return (4, tr("팔·다리·Prt"), SKIP, tr("검사할 체인이 없습니다"), [])
+    return (4, tr("팔·다리·Prt"), PASS if not bad else FAIL,
+            tr("마디 {p0}개 · Prt 뼈 {p1}개 — 위치 {p2:.4f} / 조준 {p3:.3f}도", p0=n, p1=n_prt, p2=wp, p3=wa), bad)
 
 
 def check_ctrl_defaults(arm):
@@ -332,7 +380,8 @@ def check_global_scale(arm, infl):
     src = next((n for n in _coll_bones(arm, COLL_CTRL) if "Global_Scale" in P[n].keys()), None)
     if src is None:
         return (8, tr("글로벌 스케일"), SKIP, tr("Global_Scale 속성이 없습니다"), [])
-    if (f'pose.bones["{src}"]["Global_Scale"]', -1) in _driven_paths(arm):
+    if (f'pose.bones["{src}"]["Global_Scale"]', -1) in _driven_paths(arm) or GLOBAL_SCALE_BONE not in P:
+        # 글로벌 스케일을 끄고 빌드하면 Global_Scale은 1로 고정(범위 1~1)이고 구동하는 본이 없다
         return (8, tr("글로벌 스케일"), SKIP, tr("글로벌 스케일 꺼짐(Global_Scale 잠김)"), [])
     orig = float(P[src]["Global_Scale"])
     piv = (P[GLOBAL_SCALE_BONE].head if GLOBAL_SCALE_BONE in P else P[src].head).copy()
@@ -410,7 +459,7 @@ def run(scene, active: bool = True, log=None):
     prev_mode = arm.mode
     try:
         r5, dirty = check_ctrl_defaults(arm)
-        for fn in (lambda: check_drive(arm, infl), lambda: check_bind_pose(arm, infl, dirty),
+        for fn in (lambda: check_drive(arm, infl, st), lambda: check_bind_pose(arm, infl, dirty),
                    lambda: check_fingers(arm, st), lambda: check_chain(arm, st), lambda: r5,
                    lambda: check_skin_influences(arm), check_cycles):
             try:

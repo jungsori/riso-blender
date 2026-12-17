@@ -150,6 +150,13 @@ class FKPart:
                 self.driver[def_bone] = ctrl
             ctx.def_ctrl[def_bone] = ctrl
             self.made.append((def_bone, ctrl, key, dflt, radius, lock))
+            ctx.scalable.add(ctrl)
+            # Maya판 FK 평면 구조: 스파인·넥·헤드·쇄골·팔다리 첫 마디 FK는 앞 컨트롤을 위치·회전만 따라간다
+            # (앞 컨트롤 스케일로 위치만 밀리고 크기는 자기 스케일). 손가락·애드본·팔다리 둘째 마디부터는
+            # 각 부위가 이미 space 본을 끼운다. 볼·발가락(앞발)·트위스트는 발·마디 스케일을 그대로 받는다
+            if key.startswith(("spine_fk", "head_neck", "clavicle_")) or key == "head" or \
+                    (key.startswith(("arm_fk_", "leg_fk_")) and ctrl.endswith("_FK_CTRL")):
+                ctx.request_flat(ctrl)
         # 로그 — 본은 부모부터 만들어야 해서 깊이 순서로 만들었지만, Maya판은 컴포넌트 순서대로 하나씩
         # 빌드하며 로그를 남기므로 그 순서로 내보낸다(분기 진단 → 사용자 지정 B 보정)
         order = {}

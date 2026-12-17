@@ -159,6 +159,12 @@ class SetPart:
                 self.fk_spaces.append(sp)
         self._edit_ik(ctx, ebs, nu)
         self._edit_limb_stretch(ctx, ebs, nu)
+        self._edit_spine_stretch(ctx, ebs)
+        # Set_parent Follow의 Head 대상 — 머리 스케일은 옮기지 않음(Maya판 parentConstraint)
+        hc = next((c for c in ctx.comps if c["type"] == "head" and c["joints"]), None)
+        hb = next((j for j in hc["joints"] if j.lower().startswith("head") and "end" not in j.lower()), None) \
+            if hc is not None else None
+        self.head_follow = ctx.flat_target(ctx.def_ctrl.get(hb), naming.mch("Set_parent_CTRL_follow")) if hb else None
         # FK 일괄 회전(J2) — 체인(유효 뼈 2개 이상)의 FK 컨트롤마다 위에 SDK 층(MCH)을 끼운다
         self.sdk = []            # (set_ctrl, 세부 키, [(sdk, 칸)], comp 이름)
         for ctrl, key, shape, comps in self.sets:
@@ -222,6 +228,7 @@ class SetPart:
         self._fk_sdk(ctx)
         self._pose_ik(ctx)
         self._pose_limb_stretch(ctx)
+        self._pose_spine_stretch(ctx)
         self._set_parent(ctx)
         if self.master_on:
             self._master_attrs(ctx)
@@ -481,7 +488,8 @@ class SetPart:
                 w = [M.col[k].normalized().dot(u) ** 2 for k in range(3)]
                 helpers.append((j, h, w))
             self.lstretch.append(dict(comp=c["name"], prt=prt, twr=twr, sb=sb, nb=nb, which=which,
-                                      rest=(ebs[nb].head - ebs[sb].head).length, helpers=helpers, tw=tw))
+                                      rest=(ebs[nb].head - ebs[sb].head).length, helpers=helpers, tw=tw,
+                                      pushes=self._edit_push(ctx, ebs, helpers)))
 
     def _pose_limb_stretch(self, ctx):
         A = ctx.arm
@@ -512,11 +520,124 @@ class SetPart:
                 cs.use_offset = True
                 cs.use_add = False
                 n_jnt += 1
+            self._pose_push(ctx, d.get("pushes") or [])
             ctx.log(tr("Addbone 스트레치: {p0} ← {p1}({p2} 마디, 축 {p3}), 뼈 {p4}개 스케일 할당", p0=d["comp"], p1=d["sb"],
                        p2=tr("위") if d["which"] == "upper" else tr("아래"), p3="Y", p4=len(d["helpers"]))
                     + (tr(", 회전은 {p0}(트위스트 비틀림)", p0=d["tw"]) if d["tw"] else ""))
         if self.lstretch:
             ctx.log(tr("빌드: Addbone 팔·다리 스트레치 할당 — 체인 {p0}개, 뼈 {p1}개", p0=len(self.lstretch), p1=n_jnt))
+
+    # ── 스트레치 애드본 체인 잇기 ─────────────────────────────────────
+    def _edit_push(self, ctx, ebs, helpers):
+        """스트레치로 늘어난 마디 끝에 다음 마디가 붙어 있게 — Maya판은 첫 offset이 prtLocal 스케일을 물려받아 FK 컨트롤이
+        커지고, 다음 offset이 그 컨트롤을 parentConstraint(mo)로 따라가 위치가 밀린다. Blender판: 마디 컨트롤 밑에 같은
+        레스트의 밀기 본(스트레치 배율 = 뼈와 같은 helper 스케일, Copy Scale)을 두고 다음 마디 space를 그 밑으로
+        (space는 스케일 상속을 끊으므로 위치만 밀림). helpers: [(뼈, helper, ...)]"""
+        out = []
+        for (j, h, *_r), (j2, _h2, *_r2) in zip(helpers, helpers[1:]):
+            c1, c2 = ctx.def_ctrl.get(j), ctx.def_ctrl.get(j2)
+            sp = naming.mch(f"{c2}_space") if c2 else None
+            if not c1 or c1 not in ebs or not sp or sp not in ebs:
+                continue
+            pu = naming.mch(f"{j}_stretchPush")
+            ctx.copy_rest(pu, c1, c1, "MCH")
+            ebs[sp].parent = ebs[pu]
+            out.append((pu, h))
+        return out
+
+    def _pose_push(self, ctx, pushes):
+        A = ctx.arm
+        for pu, h in pushes:
+            cs = ctx.add_constraint(pu, 'COPY_SCALE', "RISO_StretchPush")
+            cs.target, cs.subtarget = A, h
+            cs.target_space = cs.owner_space = 'LOCAL'
+            cs.use_offset = True
+            cs.use_add = False
+
+    # ── 스파인 계열(spine·neck·head·pelvis)에 붙은 애드본 ─────────────────────
+    def _edit_spine_stretch(self, ctx, ebs):
+        """Maya판 _addbone_follow_target · _build_addbone_spine_stretch.
+          추종: 첫 FK space가 부모 FK 컨트롤이 아니라 실제 부모 뼈(조준·IKFK 섞기 결과)를 따라간다 — 스파인 IK에서도
+            몸통을 따라가고, space가 스케일 상속을 끊어 부모 뼈가 늘어난 만큼 위치만 밀린다(Maya prtLocal과 같음).
+            애드본 IK 쪽(IK space·체인 뿌리·커브 시작점)은 원래 실제 부모 뼈를 따라간다.
+          스트레치: 축 i마다 √(Σₖ wᵢₖ·sₖ²), wᵢₖ = (애드본 뼈 축 i · 부모 뼈 축 k)², s = 부모 뼈 자기 스케일
+            (Global Scale 제외) — 한 축만 늘이면 팔·다리 식 √(1 + w(r²−1))과 같다. 원래 크기(컨트롤)에 곱한다."""
+        fam = set()
+        for c in ctx.comps:
+            if c["type"] in ("spine", "head"):
+                fam.update(j for j in c["joints"] if j in ebs)
+            elif c["type"] == "root" and c.get("notes") == "pelvis":
+                fam.update(j for j in c["joints"][:1] if j in ebs)
+        self.sstretch = []
+        if not fam:
+            return
+        src_of = {}
+        for c in ctx.comps:
+            if c["type"] != "extra" or not c.get("enabled", True) or not c["joints"]:
+                continue
+            j0 = c["joints"][0]
+            p = ebs[j0].parent if j0 in ebs else None
+            if p is None or p.name not in fam:
+                continue
+            cn = ctx.def_ctrl.get(j0)
+            sp = naming.mch(f"{cn}_space") if cn else None
+            if sp and sp in ebs:
+                ebs[sp].parent = ebs[p.name]
+            ctx.log(tr("Addbone 추종: {p0} 대신 원본 {p1}을 따라감(스파인 계열)",
+                       p0=ctx.def_ctrl.get(p.name) or p.name, p1=p.name))
+            if p.name not in src_of:                       # 부모 뼈 스케일 읽기용(부모 없는 본 — 섞기·조준 결과 그대로)
+                sn = naming.mch(f"{p.name}_ScaleSrc")
+                ctx.copy_rest(sn, p.name, None, "MCH")
+                src_of[p.name] = sn
+            U = ebs[p.name].matrix.to_3x3()
+            u = [U.col[k].normalized() for k in range(3)]
+            helpers = []
+            for j in c["joints"]:
+                if j not in ebs:
+                    continue
+                h = naming.mch(f"{j}_spineStretch")
+                ctx.copy_rest(h, j, None, "MCH")
+                M = ebs[j].matrix.to_3x3()
+                a = [M.col[i].normalized() for i in range(3)]
+                w = [[a[i].dot(u[k]) ** 2 for k in range(3)] for i in range(3)]
+                helpers.append((j, h, w))
+            self.sstretch.append(dict(comp=c["name"], parent=p.name, src=src_of[p.name], helpers=helpers,
+                                      pushes=self._edit_push(ctx, ebs, helpers)))
+
+    def _pose_spine_stretch(self, ctx):
+        A = ctx.arm
+        P = A.pose.bones
+        # 부모 뼈 자기 스케일 = 원본의 월드 스케일 ÷ 루트 컨트롤 월드 스케일(Global Scale × 아마추어 오브젝트 스케일 —
+        # 루트는 스케일 잠금). 드라이버의 Transform Space는 컨스트레인트 결과를 읽지 못해 월드 공간으로 읽는다
+        top = ctx.top_ctrl if ctx.top_ctrl in P else None
+        done, n_jnt = set(), 0
+        for d in getattr(self, "sstretch", []):
+            src = d["src"]
+            if src not in done:
+                done.add(src)
+                ct = ctx.add_constraint(src, 'COPY_TRANSFORMS', "RISO_ScaleSrc")
+                ct.target, ct.subtarget = A, d["parent"]
+            vs = [(ax.lower(), {"bone": src, "type": f"SCALE_{ax}", "space": "WORLD_SPACE"}) for ax in "XYZ"]
+            if top:
+                vs.append(("g", {"bone": top, "type": "SCALE_X", "space": "WORLD_SPACE"}))
+            sq = ["(x / g) * (x / g)", "(y / g) * (y / g)", "(z / g) * (z / g)"] if top else \
+                ["x * x", "y * y", "z * z"]
+            for j, h, w in d["helpers"]:
+                for i in range(3):
+                    terms = " + ".join(f"{w[i][k]:.9f} * {sq[k]}" for k in range(3))
+                    ctx.add_driver(h, "scale", i, f"sqrt({terms})", vs)
+                cs = ctx.add_constraint(j, 'COPY_SCALE', "RISO_SpineStretch")
+                cs.target, cs.subtarget = A, h
+                cs.target_space = cs.owner_space = 'LOCAL'
+                cs.use_offset = True
+                cs.use_add = False
+                n_jnt += 1
+            self._pose_push(ctx, d.get("pushes") or [])
+            ctx.log(tr("Addbone 스파인 스트레치: {p0} ← {p1}(원본 {p2}), 뼈 {p3}개 스케일 할당",
+                       p0=d["comp"], p1=d["parent"], p2=src, p3=len(d["helpers"])))
+        if getattr(self, "sstretch", None):
+            ctx.log(tr("빌드: Addbone 스파인 계열 스트레치 할당 — 체인 {p0}개, 뼈 {p1}개",
+                       p0=len(self.sstretch), p1=n_jnt))
 
     def finalize(self, ctx):
         """애드본 IK 레스트 오차 흡수 — Spline IK가 커브에 체인을 맞출 때 생기는 미세한 차(0.002~0.005cm)를,
@@ -639,7 +760,7 @@ class SetPart:
         head_t = None
         if hc is not None:
             hb = next((j for j in hc["joints"] if j.lower().startswith("head") and "end" not in j.lower()), None)
-            head_t = ctx.def_ctrl.get(hb) if hb else None
+            head_t = getattr(self, "head_follow", None) or (ctx.def_ctrl.get(hb) if hb else None)
         master = ctx.opts.get("hierarchy_naming") == "MASTER"
         root_lab = n.get("root", "Root") if master else "Root"
         cog_lab = n.get("cog", "COG") if master else "COG"

@@ -22,6 +22,7 @@ from ..core.build.parts.head import HeadPart
 from ..core.build.parts.limb_ik import LimbIKPart
 from ..core.build.parts.finger import FingerPart
 from ..core.build.parts.set_ctrls import SetPart
+from ..core.build.parts.prt import PrtPart
 from ..core.build import guides
 from ...common.i18n import tr
 from .. import versioning
@@ -167,7 +168,7 @@ def ensure_panel_states(context, open_value=None):
 
 def build_parts(st):
     """이번 빌드에서 실행할 부위(순서대로). 마일스톤마다 늘어난다."""
-    return [RootSetPart(), SpinePart(), HeadPart(), FKPart(), LimbIKPart(), FingerPart(), SetPart()]
+    return [RootSetPart(), SpinePart(), HeadPart(), FKPart(), LimbIKPart(), FingerPart(), PrtPart(), SetPart()]
 
 
 class RISO_OT_build_rig(bpy.types.Operator):
@@ -1145,8 +1146,64 @@ def _export_skeleton(context):
     return ob if (ob is not None and ob.type == 'ARMATURE' and not is_rig(ob)) else None
 
 
+class RISO_OT_export_unreal_control_rig(bpy.types.Operator):
+    """빌드한 리그를 언리얼 컨트롤릭 빌드 스크립트(.py) 하나로 — Maya판 '언리얼 컨트롤릭 내보내기'와 같은 파일.
+    언리얼에서 SkeletalMesh를 선택한 뒤 툴 › Python 스크립트 실행으로 연다."""
+    bl_idname = "riso.export_unreal_control_rig"
+    bl_label = "Export Unreal Control Rig"
+    bl_description = ("빌드한 리그를 읽어, 언리얼에서 그대로 실행하는 컨트롤릭 빌드 스크립트 하나로 저장합니다. "
+                      "언리얼에서 SkeletalMesh를 선택한 뒤 툴 › Python 스크립트 실행으로 이 파일을 엽니다. "
+                      "언어는 지금 RISO 언어를 따르며 언리얼 빌드 로그도 같은 언어로 나옵니다")
+    bl_options = {'REGISTER'}
+
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH')
+    filter_glob: bpy.props.StringProperty(default="*.py", options={'HIDDEN'})
+
+    @classmethod
+    def poll(cls, context):
+        from ..unreal import rig_export as ue
+        return ue.find_rig(context)[1] is not None
+
+    def invoke(self, context, event):
+        """엔진용 FBX처럼 파일 창 — 처음 폴더는 이번에 마지막으로 저장한 폴더(없으면 바탕화면),
+        파일 이름은 .blend 이름 + _RISO_ControlRig.py."""
+        import os
+        from ..unreal import rig_export as ue
+        last = context.window_manager.riso_ui.ue_folder
+        folder = bpy.path.abspath(last) if last.strip() and os.path.isdir(bpy.path.abspath(last)) else ue.desktop_folder()
+        self.filepath = os.path.join(folder, ue.default_file_name())
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        import os
+        from ..unreal import rig_export as ue
+        scene = context.scene
+        path = bpy.path.abspath(self.filepath) if self.filepath else ""
+        if not path:
+            path = os.path.join(ue.desktop_folder(), ue.default_file_name())
+        elif os.path.isdir(path):
+            path = os.path.join(path, ue.default_file_name())
+        if not path.lower().endswith(".py"):
+            path += ".py"
+        if context.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        try:
+            path, data = ue.export_control_rig_py(context, path)
+        except Exception as e:  # noqa: BLE001
+            msg = tr("언리얼 컨트롤릭 내보내기 실패: {p0}", p0=e)
+            log(scene, msg, "ERROR"); self.report({'ERROR'}, msg)
+            return {'CANCELLED'}
+        context.window_manager.riso_ui.ue_folder = os.path.dirname(path)     # 다음 파일 창의 처음 폴더
+        for line in ue.report_lines(data, path):
+            log(scene, line, "WARN" if line.startswith(("경고", "Warning", "警告")) else "INFO")
+        self.report({'INFO'}, tr("저장: {p0}", p0=path))
+        return {'FINISHED'}
+
+
 classes = (RISO_OT_lattice_build, RISO_OT_lattice_reset, RISO_OT_open_section, RISO_OT_set_color, RISO_OT_toggle_section, RISO_OT_custom_pick, RISO_OT_custom_bulk, RISO_OT_set_enum, RISO_OT_guide_build, RISO_OT_guide_print, RISO_OT_guide_out_copy, RISO_OT_guide_out_clear, RISO_OT_build_rig, RISO_OT_reset_rig, RISO_OT_save_ctrl, RISO_OT_load_ctrl,
-           RISO_OT_ctrl_sections, RISO_OT_guide_pending, RISO_OT_export_engine_fbx)
+           RISO_OT_ctrl_sections, RISO_OT_guide_pending, RISO_OT_export_engine_fbx,
+           RISO_OT_export_unreal_control_rig)
 
 
 from ...common.i18n import register_class as _i18n_register

@@ -142,9 +142,12 @@ def draw_common_settings(context, layout):
     Body Rig에서 바꾸든 Retarget에서 바꾸든 같이 바뀐다."""
     from .i18n import tr
     p = prefs(context)
-    layout.label(text="Language · 언어 · 言語")
-    box = layout.box()
+    head = layout.column(align=True)                 # 제목과 상자를 붙여서(제목-상자 사이 여백 좁게)
+    head.label(text="Language · 언어 · 言語")
+    box = head.box()
     if p is not None:
         box.prop(p, "language", text="")
-    layout.label(text=tr("로그 출력"))
-    layout.box().prop(context.scene.riso_common, "show_diag_log", text=tr("진단 로그 표시"))
+    layout.separator(factor=1.2)
+    head = layout.column(align=True)
+    head.label(text=tr("로그 출력"))
+    head.box().prop(context.scene.riso_common, "show_diag_log", text=tr("진단 로그 표시"))

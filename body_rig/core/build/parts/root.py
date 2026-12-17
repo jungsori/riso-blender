@@ -188,6 +188,7 @@ class RootSetPart:
                 self.made.append((pel_ctrl, "root_Pelvis", "cube", False))
             self.pelvis_ctrl = pel_ctrl
             ctx.pelvis_ctrl = pel_ctrl
+            ctx.scalable.add(pel_ctrl)          # Pelvis 스케일은 다리·척추로 상속되지 않음(Maya판 parentConstraint)
             ctx.prepare_custom(pel_ctrl, "root_Pelvis",
                                "WORLD" if o.get("pelvis_align", "BONE") == "WORLD" else "B")
             ctx.log(tr("빌드: {p0}_CTRL", p0=n["pelvis"]))

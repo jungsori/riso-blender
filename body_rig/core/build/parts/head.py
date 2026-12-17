@@ -63,8 +63,9 @@ class HeadPart:
         off = f"MCH-{head_ctrl}_offset_local"
         ctx.new_bone(off, ebs[head_ctrl].head.copy(), ebs[head_ctrl].tail.copy(), ebs[head_ctrl].roll, None, "MCH")
         ebs[head_ctrl].parent = ebs[off]
-        self.follow = dict(head=head_ctrl, off=off, neck=neck, tier1=tier1, cog=cog,
-                           chest_fk=chest_fk, chest_ik=chest_ik,
+        # Follow 대상의 스케일은 옮기지 않는다(Maya판 parentConstraint — 위치·회전만)
+        self.follow = dict(head=head_ctrl, off=off, neck=ctx.flat_target(neck, off), tier1=tier1, cog=cog,
+                           chest_fk=ctx.flat_target(chest_fk, off), chest_ik=chest_ik,
                            labels=[_label(tier1), _label(cog), "Chest", "Neck"])
         ctx.log(tr("빌드: head_CTRL Follow 네트워크 완료"))
 
@@ -88,7 +89,7 @@ class HeadPart:
         for nm, sx in (("Eye_l_CTRL", 1.0), ("Eye_r_CTRL", -1.0)):
             ctx.new_bone_axes(nm, pos + Vector((sx * EYE_X * s, 0.0, 0.0)), UP, FRONT, 0.3 * s, "Eye_all_CTRL", "CTRL")
         self.eye = dict(mode="eyes", ctrls=["Eye_all_CTRL", "Eye_l_CTRL", "Eye_r_CTRL"], size=s,
-                        head=head_ctrl, tier1=tier1, cog=cog, labels=[_label(tier1), _label(cog), "Head"])
+                        head=ctx.flat_target(head_ctrl, EYE_GRP), tier1=tier1, cog=cog, labels=[_label(tier1), _label(cog), "Head"])
         ctx.log(tr("빌드: Eye_all_CTRL / Eye_l_CTRL / Eye_r_CTRL"))
         ctx.log(tr("빌드: Eye_all_CTRL Follow 네트워크 완료"))
 

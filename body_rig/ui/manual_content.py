@@ -34,8 +34,8 @@ MANUAL = {
             "게임 엔진(언리얼 등)으로 보낼 때는 스킨 뼈대 아마추어와 메시를 그대로 FBX로 내보내고 "
             "애니메이션을 Bake 하면 됩니다 — 리그 본은 다른 오브젝트라 섞이지 않습니다.",
             "리그 테스트(Plugin Setting)\n"
-            "스케일 테스트 애니메이션으로 엔진에 보내기 전 스케일 애니메이션을 바로 확인할 수 있습니다. "
-            "스케일 테스트 애니메이션 지우기로 넣기 전 상태로 돌아갑니다. 드라이버 목록 출력은 리그의 드라이버 구성을 Text Editor에 보여 줍니다.",
+            "스케일 애니메이션 테스트로 엔진에 보내기 전 스케일 애니메이션을 바로 확인할 수 있습니다. "
+            "스케일 애니메이션 테스트 지우기로 넣기 전 상태로 돌아갑니다. 드라이버 목록 출력은 리그의 드라이버 구성을 Text Editor에 보여 줍니다.",
         ]),
         ("language", "다국어 지원", [
             "한국어 · English · 日本語를 지원합니다. 언어는 Plugin Setting 맨 위에서 바꿀 수 있습니다.",
@@ -72,8 +72,8 @@ MANUAL = {
             "To send to a game engine (Unreal etc.), export the skin skeleton armature and meshes as FBX "
             "and bake the animation — the rig bones are in a separate object and are not mixed in.",
             "Rig Test (Plugin Setting)\n"
-            "Scale Test Animation lets you check scale animation right away before sending it to an engine. "
-            "Clear Scale Test Animation returns to the state before the test. Print Driver List shows the rig's driver setup in the Text Editor.",
+            "Scale Animation Test lets you check scale animation right away before sending it to an engine. "
+            "Clear Scale Animation Test returns to the state before the test. Print Driver List shows the rig's driver setup in the Text Editor.",
         ]),
         ("language", "Languages", [
             "Korean · English · 日本語 are supported. You can change the language at the top of Plugin Setting.",
@@ -109,8 +109,8 @@ MANUAL = {
             "ゲームエンジン(Unreal など)へ送るときは、スキン骨格のアーマチュアとメッシュをそのまま FBX で書き出し、"
             "アニメーションをベイクしてください — リグのボーンは別オブジェクトなので混ざりません。",
             "リグテスト(Plugin Setting)\n"
-            "「スケールテストアニメーション」で、エンジンに送る前にスケールアニメーションをすぐ確認できます。"
-            "「スケールテストアニメーションを消去」でテスト前の状態に戻ります。「ドライバー一覧を出力」は、リグのドライバー構成を Text Editor に表示します。",
+            "「スケールアニメーションテスト」で、エンジンに送る前にスケールアニメーションをすぐ確認できます。"
+            "「スケールアニメーションテストを消去」でテスト前の状態に戻ります。「ドライバー一覧を出力」は、リグのドライバー構成を Text Editor に表示します。",
         ]),
         ("language", "多言語対応", [
             "韓国語 · English · 日本語 に対応しています。言語は Plugin Setting の一番上で変更できます。",

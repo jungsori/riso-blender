@@ -163,6 +163,11 @@ class BuildContext:
         self.shape_settings = shape_settings
         self.rec = _empty_record()
         self._kind: Dict[str, str] = {}          # 본 이름 → "CTRL" | "MCH"
+        # 스케일 규칙(Maya판 FK 평면 구조) — 스케일을 줄 수 있는 컨트롤, 스케일 상속을 끊을 본, 끊은 본의 Global Scale
+        self.scalable = set()                     # FK 컨트롤·Pelvis 컨트롤(사용자가 스케일을 줄 수 있음)
+        self._flat_req: List[str] = []            # 부모가 scalable이면 위에 space 본을 끼울 본(Edit 마지막에 처리)
+        self._flat_of: Dict[str, str] = {}        # Follow 대상 → 스케일을 뺀 대리 본
+        self._gs_pending: List[str] = []          # Global Scale(포즈 공간)을 받을 본 — Pose 마지막에 처리
         bones = arm.data.bones
         zs = [b.head_local.z for b in bones] + [b.tail_local.z for b in bones]
         self.char_height = max(max(zs) - min(min(zs), 0.0), 1e-3) if zs else 1.0
@@ -211,6 +216,67 @@ class BuildContext:
         name = naming.mch(def_bone)
         self.copy_rest(name, def_bone, parent=ctrl, kind="MCH")
         return name
+
+    # ── 스케일 규칙(Maya판 FK 평면 구조 — parentConstraint는 위치·회전만, 크기는 자기 스케일) ──────────
+    def request_flat(self, bone: str) -> None:
+        """bone의 부모가 스케일을 줄 수 있는 컨트롤이면(Edit 마지막에 판정), 사이에 스케일 상속을 끊는 space 본을
+        끼운다 — 부모 스케일로 위치만 밀리고 크기는 물려받지 않는다(Maya판 FK offset ← parentConstraint mo).
+        Global Scale은 space가 따로 받는다."""
+        if bone and bone not in self._flat_req:
+            self._flat_req.append(bone)
+
+    def flat_target(self, target: Optional[str], follower: Optional[str] = None) -> Optional[str]:
+        """Follow·전환(Armature 컨스트레인트) 대상이 스케일을 줄 수 있는 컨트롤이면, 그 컨트롤을 따라가되 스케일은
+        물려받지 않는 숨김 본(레스트 = 따라가는 본, 스케일 상속 끔 + Global Scale)을 돌려준다.
+        Armature 컨스트레인트는 대상의 스케일까지 옮기므로(비균등이면 전단) Maya판 parentConstraint(mo)와 같게
+        대상 스케일로 위치만 밀리고 크기는 받지 않게 한다. 레스트가 따라가는 본과 같아야 대상 스케일만큼
+        위치가 밀린다. Edit 단계에서 부른다(follower 본이 이미 있어야 함)."""
+        if not target or target not in self.scalable:
+            return target
+        key = (target, follower or target)
+        if key in self._flat_of:
+            return self._flat_of[key]
+        from . import naming
+        k = sum(1 for t, _f in self._flat_of if t == target) + 1
+        name = naming.mch(f"{target}_flat{k}")
+        self.copy_rest(name, follower or target, parent=target, kind="MCH")
+        self.arm.data.edit_bones[name].inherit_scale = 'NONE'
+        self._flat_of[key] = name
+        self._gs_pending.append(name)
+        return name
+
+    def _apply_flat_requests(self) -> int:
+        """Edit 단계 마지막 — request_flat으로 모은 본 중 부모가 scalable인 것에 space 본을 끼운다."""
+        from . import naming
+        ebs = self.arm.data.edit_bones
+        n = 0
+        for b in self._flat_req:
+            eb = ebs.get(b)
+            par = eb.parent if eb is not None else None
+            if par is None or par.name not in self.scalable:
+                continue
+            sp = naming.mch(f"{b}_space")
+            if sp in ebs:
+                sp = naming.mch(f"{b}_flat_space")
+            self.copy_rest(sp, b, parent=par.name, kind="MCH")
+            ebs[sp].inherit_scale = 'NONE'
+            eb.use_connect = False
+            eb.parent = ebs[sp]
+            self._gs_pending.append(sp)
+            n += 1
+        return n
+
+    def _apply_flat_scale(self) -> None:
+        """Pose 단계 마지막 — 스케일 상속을 끊은 본에 Global Scale(포즈 공간 Copy Scale). 포즈 공간이라 아마추어
+        오브젝트 스케일이 끼지 않는다. 글로벌 스케일을 끄면 1이라 걸지 않는다."""
+        from .parts.root import GLOBAL_SCALE_BONE
+        if GLOBAL_SCALE_BONE not in self.arm.pose.bones:
+            return
+        for b in self._gs_pending:
+            cs = self.add_constraint(b, 'COPY_SCALE', "RISO_GlobalScale")
+            cs.target, cs.subtarget = self.arm, GLOBAL_SCALE_BONE
+            cs.target_space = cs.owner_space = 'POSE'
+            cs.use_offset = False
 
     def ctrl_parent_for(self, def_bone: str) -> Optional[str]:
         """DEF 본의 부모를 따라 올라가 처음 만나는 '움직이는 본'. 없으면 top_driver."""
@@ -810,11 +876,15 @@ def build(scene, arm, parts, comps, shape_settings, log: LogFn = _nolog, opts=No
     try:
         for part in parts:
             part.edit(ctx)
+        n_flat = ctx._apply_flat_requests()
+        log(tr("빌드: FK 스케일 평면 구조 — 스케일 상속 끊기 {p0}개, Follow 대상 스케일 빼기 {p1}개",
+               p0=n_flat, p1=len(ctx._flat_of)))
     finally:
         _set_mode(arm, 'OBJECT')
     ctx.assign_collections()
     for part in parts:
         part.pose(ctx)
+    ctx._apply_flat_scale()
     for part in parts:                       # 평가가 필요한 마무리(IK Pole Angle 확인 등)
         if hasattr(part, "finalize"):
             part.finalize(ctx)

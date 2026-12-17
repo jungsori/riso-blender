@@ -2,7 +2,7 @@
 """
 ops/test_ops.py — 리그 테스트(Plugin Setting · 리그 테스트 섹션).
   · 드라이버 목록 출력 — 컨트롤 리그의 드라이버 구성(대상·식·변수)을 공개해 리그 구조를 그대로 볼 수 있게
-  · 스케일 테스트 애니메이션 · 스케일 테스트 애니메이션 지우기 — 엔진(언리얼)으로 넘길 스케일 애니메이션을
+  · 스케일 애니메이션 테스트 · 스케일 애니메이션 테스트 지우기 — 엔진(언리얼)으로 넘길 스케일 애니메이션을
     바로 확인. 테스트 키는 resources/maya/scale_test_keys.json(Maya RISO 리그에서 찍어 내보낸 키).
 """
 import json
@@ -111,10 +111,10 @@ class RISO_OT_scale_test(bpy.types.Operator):
     """엔진(언리얼)으로 넘길 스케일 애니메이션 확인용 — 소리가 Maya RISO 리그에 찍은 테스트 키
     (resources/maya/scale_test_keys.json, 1~196프레임 — 소리가 찍은 1~66프레임을 3배로 늘림: 손·발 IK 스트레치 + 아래팔·종아리 IK 컨트롤 + Volume Offset,
     Hand_Scale·Foot_Scale, IKFK 전환 후 팔다리를 굽힌 채 위팔·허벅지·아래팔·종아리 FK 길이 늘림 — 부모 한 축 스케일 +
-    자식 회전이라 일반 FBX 내보내기와 차이가 드러남)를 같은 이름의 컨트롤에 넣는다. '스케일 테스트 애니메이션 지우기'로 넣기 전 상태로 되돌린다."""
+    자식 회전이라 일반 FBX 내보내기와 차이가 드러남)를 같은 이름의 컨트롤에 넣는다. '스케일 애니메이션 테스트 지우기'로 넣기 전 상태로 되돌린다."""
     bl_idname = "riso.scale_test"
-    bl_label = "Scale Test Animation"
-    bl_description = "Maya RISO 리그에 찍어 둔 스케일 테스트 키를 이 리그에 넣습니다. '스케일 테스트 애니메이션 지우기'로 되돌립니다"
+    bl_label = "Scale Animation Test"
+    bl_description = "스케일 애니메이션 테스트 키를 이 리그에 넣습니다. '스케일 애니메이션 테스트 지우기'로 되돌립니다"
     bl_options = {'REGISTER', 'UNDO'}
 
     @classmethod
@@ -129,8 +129,8 @@ class RISO_OT_scale_test(bpy.types.Operator):
 
 class RISO_OT_scale_test_clear(bpy.types.Operator):
     bl_idname = "riso.scale_test_clear"
-    bl_label = "Clear Scale Test"
-    bl_description = "스케일 테스트 키를 지우고 넣기 전 상태(키·포즈·잠금·프레임 범위)로 되돌립니다"
+    bl_label = "Clear Scale Animation Test"
+    bl_description = "스케일 애니메이션 테스트 키를 지우고 넣기 전 상태(키·포즈·잠금·프레임 범위)로 되돌립니다"
     bl_options = {'REGISTER', 'UNDO'}
 
     @classmethod
@@ -155,13 +155,13 @@ class RISO_OT_scale_test_clear(bpy.types.Operator):
             except Exception:  # noqa: BLE001
                 pass
             del rig[mk]
-        msg = tr("스케일 테스트를 지웠습니다") if ok else tr("스케일 테스트: 저장해 둔 상태를 찾지 못했습니다")
+        msg = tr("스케일 애니메이션 테스트를 지웠습니다") if ok else tr("스케일 애니메이션 테스트: 저장해 둔 상태를 찾지 못했습니다")
         log(context.scene, msg, "INFO" if ok else "ERROR")
         self.report({'INFO'} if ok else {'ERROR'}, msg)
         return {'FINISHED'} if ok else {'CANCELLED'}
 
 
-# ── Maya에서 찍은 키 넣기(스케일 테스트 키 JSON 형식) ─────────────────────────────
+# ── Maya에서 찍은 키 넣기(스케일 애니메이션 테스트 키 JSON 형식) ─────────────────────────────
 _UNIT_M = {"mm": 0.001, "cm": 0.01, "m": 1.0, "km": 1000.0, "in": 0.0254, "ft": 0.3048, "yd": 0.9144}
 
 
@@ -261,7 +261,7 @@ def apply_maya_keys(context, rig, data, log_fn):
                 pb.keyframe_insert("scale", index=j, frame=f)
             rk = curves.get("rotate" + ax, [])
             if rk and pb.rotation_mode in ('QUATERNION', 'AXIS_ANGLE'):
-                log_fn(tr("Maya 키: {p0}는 쿼터니언 회전이라 회전 키를 건너뜁니다", p0=pb.name), "WARN")
+                log_fn(tr("스케일 애니메이션 테스트: {p0}는 쿼터니언 회전이라 회전 키를 건너뜁니다", p0=pb.name), "WARN")
                 rk = []
             for f, v in rk:
                 mute(base + "rotation_euler", j)
@@ -322,7 +322,7 @@ def apply_maya_keys(context, rig, data, log_fn):
         mute('pose.bones["{}"]["IKFK"]'.format(pb.name), 0)
         pb["IKFK"] = type(pb["IKFK"])(1)
         pb.keyframe_insert('["IKFK"]', frame=start)
-        log_fn(tr("Maya 키: {p0}에 키가 있는데 {p1}의 IKFK 값이 파일에 없어 IK(1)로 두었습니다", p0=name, p1=pb.name), "WARN")
+        log_fn(tr("스케일 애니메이션 테스트: {p0}에 키가 있는데 {p1}의 IKFK 값이 파일에 없어 IK(1)로 두었습니다", p0=name, p1=pb.name), "WARN")
     return done, missing, noaxis, muted, skipped
 
 
@@ -331,10 +331,10 @@ _OPTIONAL_ATTRS = (("length_offset_", "IK Length Offset"), ("volume_offset_", "S
 
 
 def _pv_follow_limb(rig, frame, muted):
-    """스케일 테스트용 — 오른팔·오른발 PV 컨트롤의 Follow를 hand·foot 칸으로(Maya 테스트 장면과 같게. 왼쪽 PV는 그대로).
+    """스케일 애니메이션 테스트용 — 오른팔·오른발 PV 컨트롤의 Follow를 hand·foot 칸으로(Maya 테스트 장면과 같게. 왼쪽 PV는 그대로).
     좌우는 이름 규칙 대신 PV 위치로 — 캐릭터 오른쪽 = Blender −X.
     칸 번호는 리그마다 달라(COG 칸 유무) 컨트롤 메타의 Follow 이름에서 찾는다. 시작 프레임에 키를 넣어
-    '스케일 테스트 애니메이션 지우기'가 액션·속성과 함께 되돌린다."""
+    '스케일 애니메이션 테스트 지우기'가 액션·속성과 함께 되돌린다."""
     try:
         meta = json.loads(rig.data.get("riso_ctrl_meta", "{}"))
     except Exception:  # noqa: BLE001
@@ -376,7 +376,7 @@ def _log_skipped(scene, skipped):
             if changed:
                 by_opt.setdefault(opt, []).append(f"{ctrl}.{attr}")
     for opt, items in by_opt.items():
-        log(scene, tr("Maya 키: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 "
+        log(scene, tr("스케일 애니메이션 테스트: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 "
                       "다시 빌드하면 들어갑니다 ({p2})", p0=opt, p1=len(items), p2=", ".join(items)), "WARN")
     return sum(len(v) for v in by_opt.values())
 
@@ -388,11 +388,11 @@ def _apply_key_file(op, context, path):
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
     except Exception as e:  # noqa: BLE001
-        msg = tr("Maya 키: 파일을 읽지 못했습니다 — {p0}", p0=e)
+        msg = tr("스케일 애니메이션 테스트: 파일을 읽지 못했습니다 — {p0}", p0=e)
         log(scene, msg, "ERROR"); op.report({'ERROR'}, msg)
         return {'CANCELLED'}
     if not data.get("riso_keys") or not data.get("controls"):
-        msg = tr("Maya 키: RISO Maya 키 파일이 아닙니다")
+        msg = tr("스케일 애니메이션 테스트: 스케일 애니메이션 테스트 키 파일이 아닙니다")
         log(scene, msg, "ERROR"); op.report({'ERROR'}, msg)
         return {'CANCELLED'}
     _sk, rig = _test_rig(context)
@@ -402,7 +402,7 @@ def _apply_key_file(op, context, path):
     done, missing, noaxis, muted, skipped = apply_maya_keys(context, rig, data, lambda m, lv: log(scene, m, lv))
     pv_set = _pv_follow_limb(rig, int(math.floor(data.get("start") or 0)), muted)
     if pv_set:
-        log(scene, tr("스케일 테스트: 오른팔·오른발 PV Follow를 손·발로 맞췄습니다 ({p0})", p0=", ".join(pv_set)))
+        log(scene, tr("스케일 애니메이션 테스트: 오른팔·오른발 PV Follow를 손·발로 맞췄습니다 ({p0})", p0=", ".join(pv_set)))
     rig[TEST_KEY + "_muted"] = json.dumps(muted)
     fps = float(data.get("fps") or 0)
     if fps > 0:
@@ -413,15 +413,15 @@ def _apply_key_file(op, context, path):
     seg_ik = [n for n in missing if _is_segment_ik(n)]
     for n in missing:
         if n not in seg_ik:
-            log(scene, tr("Maya 키: 리그에 {p0}가 없어 건너뜁니다", p0=n), "WARN")
+            log(scene, tr("스케일 애니메이션 테스트: 리그에 {p0}가 없어 건너뜁니다", p0=n), "WARN")
     if seg_ik:                                     # 빌드 옵션으로 생기는 위·아래 마디 IK 컨트롤
-        log(scene, tr("Maya 키: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 "
+        log(scene, tr("스케일 애니메이션 테스트: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 "
                       "다시 빌드하면 들어갑니다 ({p2})", p0="UpperArm·LowerArm·Thigh·Calf IK CTRL",
                       p1=len(seg_ik), p2=", ".join(seg_ik)), "WARN")
     for n in noaxis:
-        log(scene, tr("Maya 키: {p0}의 축 짝을 찾지 못해 X·Y·Z 그대로 넣었습니다", p0=n), "WARN")
+        log(scene, tr("스케일 애니메이션 테스트: {p0}의 축 짝을 찾지 못해 X·Y·Z 그대로 넣었습니다", p0=n), "WARN")
     n_skip = _log_skipped(scene, skipped)
-    msg = tr("Maya 키를 넣었습니다: 컨트롤 {p0}개(없음 {p1}개), 프레임 {p2}~{p3}, {p4}fps",
+    msg = tr("스케일 애니메이션 테스트 키를 넣었습니다: 컨트롤 {p0}개(없음 {p1}개), 프레임 {p2}~{p3}, {p4}fps",
              p0=done, p1=len(missing), p2=data.get("start"), p3=data.get("end"), p4=fps)
     log(scene, msg)
     op.report({'WARNING'} if missing or noaxis or n_skip else {'INFO'}, msg)

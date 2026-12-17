@@ -48,7 +48,7 @@ class LimbIKPart:
                 out.append(c)
         return out
 
-    def _follow_targets(self, ctx, limb, side, kind):
+    def _follow_targets(self, ctx, limb, side, kind, follower=None):
         """Maya판 Follow 선택지 → (라벨, 따라갈 본 또는 None=World)."""
         o = ctx.opts
         master = o.get("hierarchy_naming") == "MASTER"
@@ -61,12 +61,12 @@ class LimbIKPart:
         if limb == "arm":
             clav = next((c["joints"][0] for c in ctx.comps if c["type"] == "limb"
                          and c["name"] == "clavicle" and c["side"] == side and c["joints"]), None)
-            rows.append(("Clav", ctx.def_ctrl.get(clav) if clav else None))
+            rows.append(("Clav", ctx.flat_target(ctx.def_ctrl.get(clav), follower) if clav else None))
             if kind == "pv":
                 rows.append(("hand", None))          # 손 IK — 자리만 잡고 아래에서 채움
         else:
             rows.append((ctx.pelvis_ctrl.replace("_CTRL", "") if getattr(ctx, "pelvis_ctrl", None) else "pelvis",
-                         getattr(ctx, "pelvis_ctrl", None)))
+                         ctx.flat_target(getattr(ctx, "pelvis_ctrl", None), follower)))
             if kind == "pv":
                 rows.append(("foot", None))
         return rows
@@ -114,6 +114,7 @@ class LimbIKPart:
                 if off.length < 0.02 * axis.length:
                     ctx.log(tr("경고: {p0} PV locator가 팔·다리 선 위에 있어 굽는 방향을 정할 수 없습니다 — "
                                "팔꿈치 뒤·무릎 앞으로 옮겨 주십시오", p0=guide_name(limb, side, "pv")))
+            pv_pos = self._pv_on_bend_plane(ctx, limb, side, ebs[j[0]].head, ebs[j[1]].head, ebs[j[2]].head, pv_pos)
             # IK 체인(MCH) — 부모는 FK 체인 첫 마디와 같은 곳(쇄골·골반 쪽)
             root_parent = ebs[ctx.def_ctrl[j[0]]].parent.name if ebs[ctx.def_ctrl[j[0]]].parent else None
             # IK 체인(MCH) — 위 두 마디는 관절에서 다음 관절까지 정확히(IK는 본 꼬리로 계산), roll은
@@ -141,6 +142,7 @@ class LimbIKPart:
                     ctx.copy_rest(thigh_ik, j[0], root_parent, "CTRL", length=0.6 * nu)
                 ctx.log(tr("빌드: {p0} (Lock_knee 대비 Thigh/UpperArm IK 컨트롤, 정렬={p1})",
                            p0=thigh_ik, p1=align_txt))
+                ctx.request_flat(thigh_ik)             # Pelvis·쇄골 스케일은 받지 않음(Maya판 parentConstraint)
             mch, drv = [], []
             for i, b in enumerate(j):
                 n = naming.mch(f"{_short(b)}_IK")
@@ -182,6 +184,8 @@ class LimbIKPart:
                 dn = naming.mch(f"{_short(b)}_IK_def")
                 ctx.copy_rest(dn, b, None, "MCH")
                 drv.append(dn)
+            if not thigh_ik:
+                ctx.request_flat(mch[0])               # IK 체인 시작이 Pelvis·쇄골을 직접 따라갈 때도 같게
             ik_src = list(mch)                       # DEF용 본(_IK_def)이 Child Of로 따라갈 IK 쪽 본
             subs = None
             if calf_on:
@@ -276,9 +280,16 @@ class LimbIKPart:
                 dirv = (ft - hip).normalized() if straight > 1e-9 else Vector((0.0, 0.0, -1.0))
                 ctx.new_bone_axes(f_or, hip + dirv * chain, UP, FRONT, 0.25 * nu, gs, "MCH")
                 ctx.new_bone_axes(f_cur, ft, UP, FRONT, 0.25 * nu, ik, "MCH")
+                t_cur = thigh_ik
+                if not t_cur:
+                    # Thigh/UpperArm IK CTRL을 끄면 엉덩이(어깨) 쪽 측정점 = 부모(Pelvis·쇄골)를 따라가는 숨김 본.
+                    # IK 첫 마디를 직접 재면 그 마디 스케일 드라이버가 자기 위치를 다시 읽어 순환이 생겼다
+                    t_cur = naming.mch(f"{LB}_IK_{lr}_{_short(j[0])}_current_loc")
+                    ctx.new_bone_axes(t_cur, hip, UP, FRONT, 0.25 * nu, root_parent, "MCH")
+                    ctx.request_flat(t_cur)
                 ctx.log(tr("{p0} Stretch 기준 거리: 직선 {p1:.3f} → 뼈 길이 합 {p2:.3f}",
                            p0=f"{LB}({side})", p1=straight * 100.0, p2=chain * 100.0))
-                stretch = dict(t_or=t_or, f_or=f_or, f_cur=f_cur, t_cur=thigh_ik or mch[0],
+                stretch = dict(t_or=t_or, f_or=f_or, f_cur=f_cur, t_cur=t_cur,
                                chain=chain, lt=(kn - hip).length, lc=(ft - kn).length)
                 # 늘어난 길이를 자식이 다시 늘이지 않게 — 부모 스케일을 같은 축에만 받는 ALIGNED로 두고 드라이버가 나눠 준다
                 ebs[mch[1]].inherit_scale = 'ALIGNED'
@@ -419,8 +430,8 @@ class LimbIKPart:
                 reverse_foot.build_leaf_follow(ctx, foot)          # M4 F5 — 볼(없으면 toe) 컨트롤 오프셋
             self.limbs.append(dict(side=side, limb=limb, joints=j, mch=mch, drv=drv, ik=ik, ik_lift=ik_lift, roll=roll, twist_space=twist_space, twists=twists, no_twist=no_twist, fk_space=fk_space, fk_sq=fk_sq, stretch=stretch, thigh_ik=thigh_ik, calf_ik=calf_ik, calf_follow=calf_follow, subs=subs, ik_src=ik_src, pv=pv, set=st, follow_set=follow_set, line=line,
                                    target=target, foot=foot, follow_ik=follow_ik, follow_pv=follow_pv, fk=fk, nu=nu,
-                                   ik_rows=self._follow_targets(ctx, limb, side, "ik"),
-                                   pv_rows=self._follow_targets(ctx, limb, side, "pv")))
+                                   ik_rows=self._follow_targets(ctx, limb, side, "ik", follow_ik),
+                                   pv_rows=self._follow_targets(ctx, limb, side, "pv", follow_pv)))
 
     # ── Pose 단계 ────────────────────────────────────────
     def pose(self, ctx):
@@ -985,6 +996,46 @@ class LimbIKPart:
             for ax in (0, 2):
                 ctx.add_driver(sq, "scale", ax, "1 + q * (1 / y - 1)", vs)
         ctx.log(tr("빌드: {p0} Squash 3단계(FK) 완료 ({p1})", p0=LB, p1=side))
+
+    @staticmethod
+    def _pv_on_bend_plane(ctx, limb, side, a, b, c, pv):
+        """팔·다리가 레스트에서 실제로 굽어 있으면(굽은 거리 > 전체 길이 1%) PV를 굽는 면(어깨·팔꿈치·손) 위로 옮긴다 —
+        가이드에서 면으로 수직으로 내린 점(면 위에서 가이드와 가장 가까운 곳). 면 안 어디든 IK 결과는 같으므로 IK를 켜도
+        팔이 비틀리지 않고(Pole Angle 0 근처), 언리얼 빌더도 면 위 PV를 그 자리 그대로 쓴다. 내린 점이 굽은 쪽이 아니거나
+        팔꿈치(무릎)에 너무 가까우면 팔꿈치(무릎)에서 굽은 방향(위 마디 축에 수직)으로.
+        거의 펴져 있으면 가이드 그대로."""
+        ac = c - a
+        length = (b - a).length + (c - b).length
+        if ac.length < 1e-9 or length < 1e-9:
+            return pv
+        t = (b - a).dot(ac) / ac.dot(ac)
+        bend = b - (a + ac * t)
+        if bend.length <= length * 0.01:
+            return pv
+        up = (b - a).normalized()
+        d = bend - up * bend.dot(up)
+        dist = (pv - b).length
+        if d.length < 1e-9 or dist < 1e-6:
+            return pv
+        d.normalize()
+        orig = pv - b
+        oproj = orig - up * orig.dot(up)
+        ang = math.degrees(oproj.angle(d)) if oproj.length > 1e-9 else 0.0
+        nrm = (b - a).cross(c - b).normalized()
+        off = (pv - a).dot(nrm)
+        new = pv - nrm * off
+        rel = new - a
+        side_v = rel - up * rel.dot(up)
+        if side_v.dot(d) <= 0 or (new - b).length <= 0.2 * length:
+            # 내린 점을 쓸 수 없음 — 굽은 방향으로. 거리는 언리얼 빌더와 같은 규칙(전체 길이 20% 이하면 75%)
+            new = b + d * (dist if dist > 0.2 * length else 0.75 * length)
+        if ang > 90.0:
+            ctx.log(tr("경고: {p0} PV 가이드가 실제로 굽은 방향의 반대쪽에 있습니다 — PV를 굽은 쪽으로 옮겼습니다. "
+                       "의도한 방향이 아니면 Skeleton의 팔꿈치·무릎 굽힘을 확인해 주십시오", p0=guide_name(limb, side, "pv")))
+        elif (new - pv).length > 0.002 * length:
+            ctx.log(tr("빌드: {p0} PV를 굽는 면 위로 옮김 — 가이드에서 {p1} 이동(가이드와 면 사이 {p2})",
+                       p0=guide_name(limb, side, "pv"), p1="%.3f" % (new - pv).length, p2="%.3f" % abs(off)))
+        return new
 
     @staticmethod
     def _pole_angle(arm, base, mid, pv):

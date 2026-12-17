@@ -163,8 +163,10 @@ def draw_setting(context, layout):
     draw_common_settings(context, layout)
 
     def section(title):
-        layout.label(text=title)
-        return layout.box().column()
+        layout.separator(factor=1.2)                  # 구역 사이 여백(Body Rig Plugin Setting과 같게)
+        head = layout.column(align=True)              # 제목과 상자를 붙여서(제목-상자 사이 여백 좁게)
+        head.label(text=title)
+        return head.box().column()
     b = section(tr("준비"))
     b.prop(st, "new_action", text=tr("모션마다 새 액션으로 받기 (NLA)"))
     ck = b.row()

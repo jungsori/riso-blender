@@ -3318,46 +3318,46 @@ STRINGS = {
         "Engine FBX: the skeleton has a root bone, so the top node was exported as 'Armature' (dropped by Unreal — avoids a double root)",
     '엔진용 FBX: 링크·레퍼런스 뼈대라 cm로 굽지 못해 맨 위 노드에 스케일 100이 들어갑니다':
         'Engine FBX: linked/referenced skeleton, so it could not be baked in cm — the top node gets a scale of 100',
-    '스케일 테스트 애니메이션':
-        'Scale Test Animation',
-    '스케일 테스트 애니메이션 지우기':
-        'Clear Scale Test Animation',
+    '스케일 애니메이션 테스트':
+        'Scale Animation Test',
+    '스케일 애니메이션 테스트 지우기':
+        'Clear Scale Animation Test',
     '엔진에서 스케일 애니메이션이 깨지는 경우와 안전한 경우를 비교하는 테스트 키를 왼팔에 넣습니다(0~30프레임)':
         'Keys a test on the left arm (frames 0–30) comparing scale animation that breaks in the engine with scale that is safe',
-    '스케일 테스트 키를 지우고 넣기 전 상태(키·포즈·잠금·프레임 범위)로 되돌립니다':
-        'Removes the scale test keys and restores the state before them (keys, pose, locks, frame range)',
-    '스케일 테스트: 왼쪽 아래팔 FK 컨트롤을 찾지 못했습니다':
-        'Scale test: the left forearm FK control was not found',
-    '스케일 테스트 키를 넣었습니다: 0~10 {p0} Y만(엔진에서 틀어짐) · 10~20 {p0} 균일(안전) · 20~30 {p1} Y만(자식 없는 끝 마디, 안전)':
-        'Scale test keyed: 0–10 {p0} Y only (breaks in the engine) · 10–20 {p0} uniform (safe) · 20–30 {p1} Y only (end joint with no children, safe)',
-    '스케일 테스트를 지웠습니다':
-        'Scale test cleared',
-    '스케일 테스트: 저장해 둔 상태를 찾지 못했습니다':
-        'Scale test: the saved state was not found',
+    '스케일 애니메이션 테스트 키를 지우고 넣기 전 상태(키·포즈·잠금·프레임 범위)로 되돌립니다':
+        'Removes the scale animation test keys and restores the state before them (keys, pose, locks, frame range)',
+    '스케일 애니메이션 테스트: 왼쪽 아래팔 FK 컨트롤을 찾지 못했습니다':
+        'Scale animation test: the left forearm FK control was not found',
+    '스케일 애니메이션 테스트 키를 넣었습니다: 0~10 {p0} Y만(엔진에서 틀어짐) · 10~20 {p0} 균일(안전) · 20~30 {p1} Y만(자식 없는 끝 마디, 안전)':
+        'Scale animation test keyed: 0–10 {p0} Y only (breaks in the engine) · 10–20 {p0} uniform (safe) · 20–30 {p1} Y only (end joint with no children, safe)',
+    '스케일 애니메이션 테스트를 지웠습니다':
+        'Scale animation test cleared',
+    '스케일 애니메이션 테스트: 저장해 둔 상태를 찾지 못했습니다':
+        'Scale animation test: the saved state was not found',
     '엔진 스케일 경고: {p0} 프레임 {p1}~{p2}, 한 축 스케일(최대 {p3:.2f}배 차이) — 자식 본이 엔진에서 틀어집니다':
         'Engine scale warning: {p0} frames {p1}–{p2}, non-uniform scale (up to {p3:.2f}× difference) — child bones will distort in the engine',
     '엔진 스케일 경고 {p0}개 — 자식이 있는 본에 한 축 스케일이 있습니다. RISO Log를 확인해 주십시오':
         '{p0} engine scale warnings — bones with children have non-uniform scale. Please check the RISO Log',
-    '스케일 테스트: 팔다리 컨트롤을 찾지 못했습니다':
-        'Scale test: no arm or leg controls were found',
-    '스케일 테스트 키를 넣었습니다(0~65프레임): 팔 FK 위팔·아래팔 늘림·줄임·굽힘, 손 스케일·회전 / 다리 IK 스트레치, 발 IK 위아래·앞뒤, 발 스케일 — 컨트롤 {p0}개':
-        'Scale test keyed (frames 0–65): arm FK upper/lower arm stretch, squash and bend, hand scale and rotation / leg IK stretch, foot IK up-down and forward-back, foot scale — {p0} controls',
+    '스케일 애니메이션 테스트: 팔다리 컨트롤을 찾지 못했습니다':
+        'Scale animation test: no arm or leg controls were found',
+    '스케일 애니메이션 테스트 키를 넣었습니다(0~65프레임): 팔 FK 위팔·아래팔 늘림·줄임·굽힘, 손 스케일·회전 / 다리 IK 스트레치, 발 IK 위아래·앞뒤, 발 스케일 — 컨트롤 {p0}개':
+        'Scale animation test keyed (frames 0–65): arm FK upper/lower arm stretch, squash and bend, hand scale and rotation / leg IK stretch, foot IK up-down and forward-back, foot scale — {p0} controls',
     '엔진으로 넘길 스케일 애니메이션을 확인하는 테스트 키를 양쪽 팔다리에 크게 넣습니다(0~60프레임, 팔 FK·다리 IK 스트레치)':
         'Keys a bold scale test on both arms and legs to check what goes to the engine (frames 0–60, arm FK, leg IK stretch)',
     'Maya 키 불러오기':
         'Import Maya Keys',
     "Maya에서 찍은 키(riso_maya_key_export.py로 내보낸 JSON)를 같은 이름의 컨트롤에 넣습니다. '테스트 지우기'로 되돌립니다":
         "Keys controls of the same name from keys set in Maya (JSON exported with riso_maya_key_export.py). Undo with 'Clear Test'",
-    'Maya 키: {p0}는 쿼터니언 회전이라 회전 키를 건너뜁니다':
-        'Maya keys: {p0} uses quaternion rotation, so its rotation keys are skipped',
-    'Maya 키: 파일을 읽지 못했습니다 — {p0}':
-        'Maya keys: could not read the file — {p0}',
-    'Maya 키: RISO Maya 키 파일이 아닙니다':
-        'Maya keys: this is not a RISO Maya key file',
-    'Maya 키: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 다시 빌드하면 들어갑니다 ({p2})':
-        'Maya keys: this rig was built without {p0}, so {p1} keys were skipped — turn on {p0} in Plugin Setting and rebuild to include them ({p2})',
-    '스케일 테스트: 오른팔·오른발 PV Follow를 손·발로 맞췄습니다 ({p0})':
-        'Scale test: set the right arm/leg PV Follow to hand/foot ({p0})',
+    '스케일 애니메이션 테스트: {p0}는 쿼터니언 회전이라 회전 키를 건너뜁니다':
+        'Scale animation test: {p0} uses quaternion rotation, so its rotation keys are skipped',
+    '스케일 애니메이션 테스트: 파일을 읽지 못했습니다 — {p0}':
+        'Scale animation test: could not read the file — {p0}',
+    '스케일 애니메이션 테스트: 스케일 애니메이션 테스트 키 파일이 아닙니다':
+        'Scale animation test: this is not a scale animation test key file',
+    '스케일 애니메이션 테스트: 이 리그는 {p0} 없이 빌드되어 {p1}개 키를 건너뛰었습니다 — Plugin Setting에서 {p0}를 켜고 다시 빌드하면 들어갑니다 ({p2})':
+        'Scale animation test: this rig was built without {p0}, so {p1} keys were skipped — turn on {p0} in Plugin Setting and rebuild to include them ({p2})',
+    '스케일 애니메이션 테스트: 오른팔·오른발 PV Follow를 손·발로 맞췄습니다 ({p0})':
+        'Scale animation test: set the right arm/leg PV Follow to hand/foot ({p0})',
     '플랫폼 이름 정리: {p0}이 이미 있어 {p1}은 그대로 둡니다':
         'Platform names: {p0} already exists, so {p1} was left as is',
     '{p0} 스켈레톤으로 감지 — {p1}개 본 이름을 RISO 이름으로 정리했습니다':
@@ -3368,16 +3368,16 @@ STRINGS = {
         '{p0} has weights, so the root bone was not moved to the origin',
     'root 본을 원점(바닥)으로 옮겼습니다 (원래 위치 {p1})':
         'Moved the root bone to the origin (floor) (was at {p1})',
-    'Maya 키: 리그에 {p0}가 없어 건너뜁니다':
-        'Maya keys: {p0} is not on the rig, skipped',
-    'Maya 키: {p0}의 축 짝을 찾지 못해 X·Y·Z 그대로 넣었습니다':
-        'Maya keys: no axis match for {p0}, keyed as X·Y·Z as is',
-    'Maya 키를 넣었습니다: 컨트롤 {p0}개(없음 {p1}개), 프레임 {p2}~{p3}, {p4}fps':
-        'Maya keys applied: {p0} controls ({p1} missing), frames {p2}–{p3}, {p4} fps',
-    "Maya RISO 리그에 찍어 둔 스케일 테스트 키를 이 리그에 넣습니다. '스케일 테스트 애니메이션 지우기'로 되돌립니다":
-        "Keys this rig with the scale test keys set on a Maya RISO rig. Undo with 'Clear Scale Test Animation'",
-    'Maya 키: {p0}에 키가 있는데 {p1}의 IKFK 값이 파일에 없어 IK(1)로 두었습니다':
-        'Maya keys: {p0} has keys but the file has no IKFK value for {p1}, so it was set to IK (1)',
+    '스케일 애니메이션 테스트: 리그에 {p0}가 없어 건너뜁니다':
+        'Scale animation test: {p0} is not on the rig, skipped',
+    '스케일 애니메이션 테스트: {p0}의 축 짝을 찾지 못해 X·Y·Z 그대로 넣었습니다':
+        'Scale animation test: no axis match for {p0}, keyed as X·Y·Z as is',
+    '스케일 애니메이션 테스트 키를 넣었습니다: 컨트롤 {p0}개(없음 {p1}개), 프레임 {p2}~{p3}, {p4}fps':
+        'Scale animation test keys applied: {p0} controls ({p1} missing), frames {p2}–{p3}, {p4} fps',
+    "스케일 애니메이션 테스트 키를 이 리그에 넣습니다. '스케일 애니메이션 테스트 지우기'로 되돌립니다":
+        "Keys this rig with the scale animation test keys. Undo with 'Clear Scale Animation Test'",
+    '스케일 애니메이션 테스트: {p0}에 키가 있는데 {p1}의 IKFK 값이 파일에 없어 IK(1)로 두었습니다':
+        'Scale animation test: {p0} has keys but the file has no IKFK value for {p1}, so it was set to IK (1)',
     '엔진용 FBX: 본 스케일 상속을 마야 Segment Scale Compensate 방식(Rrs)으로 기록했습니다({p0}개)':
         'Engine FBX: bone scale inheritance written the Maya Segment Scale Compensate way (Rrs) ({p0} nodes)',
     '모션마다 새 액션으로 받기 (NLA)':
@@ -3400,4 +3400,90 @@ STRINGS = {
         "Match FK to IK: matched {p0} FK controls to the IK pose and switched to FK",
     "Match IK to FK: IK 컨트롤을 FK 자세에 맞추고 IK로 전환했습니다":
         "Match IK to FK: matched the IK controls to the FK pose and switched to IK",
+    '빌드: FK 스케일 평면 구조 — 스케일 상속 끊기 {p0}개, Follow 대상 스케일 빼기 {p1}개':
+        'Build: FK flat scale structure — scale inheritance cut {p0}, Follow target scale removed {p1}',
+    'Prt Aim: {p0} → {p1} 조준 (로컬 조준 ({p2:.3f}, {p3:.3f}, {p4:.3f}))':
+        'Prt Aim: {p0} → {p1} aim (local aim ({p2:.3f}, {p3:.3f}, {p4:.3f}))',
+    'Spine·Head Prt: 받는 본 {p0}개, 조준 {p1}개':
+        'Spine·Head Prt: {p0} receiving bones, {p1} aims',
+    '빌드: Spine·Head 받는 본 연결 — 섞기는 Prt, 실제 뼈는 다음 마디 Prt 조준':
+        "Build: Spine·Head receiving bones connected — blending on Prt, real bones aim at the next segment's Prt",
+    'Addbone 추종: {p0} 대신 원본 {p1}을 따라감(스파인 계열)':
+        'Addbone follow: follows source {p1} instead of {p0} (spine family)',
+    'Addbone 스파인 스트레치: {p0} ← {p1}(원본 {p2}), 뼈 {p3}개 스케일 할당':
+        'Addbone spine stretch: {p0} ← {p1} (source {p2}), scale assigned to {p3} bones',
+    '빌드: Addbone 스파인 계열 스트레치 할당 — 체인 {p0}개, 뼈 {p1}개':
+        'Build: Addbone spine-family stretch assignment — {p0} chains, {p1} joints',
+    '마디 {p0}개 · Prt 뼈 {p1}개 — 위치 {p2:.4f} / 조준 {p3:.3f}도':
+        '{p0} segments · {p1} Prt bones — position {p2:.4f} / aim {p3:.3f}°',
+    '{p0} — 눈 뼈: 머리를 따라감(Eye 컨트롤은 연결하지 않음)':
+        '{p0} — eye joint: follows the head (Eye controls are not connected)',
+    ', 눈 뼈 {p0}개(머리를 따라감)':
+        ', {p0} eye joints (follow the head)',
+    '언리얼 컨트롤릭 내보내기':
+        'Export Unreal Control Rig',
+    '빌드한 리그를 언리얼 컨트롤릭 빌드 스크립트(.py) 하나로 내보냅니다.':
+        'Exports the built rig as a single Unreal Control Rig build script (.py).',
+    '저장 폴더':
+        'Save folder',
+    '파일 이름':
+        'File name',
+    '내보낸 뒤 폴더 열기':
+        'Open the folder after export',
+    '언리얼에서 SkeletalMesh를 선택한 뒤 툴 › Python 스크립트 실행으로 이 파일을 엽니다.':
+        'In Unreal, select the SkeletalMesh and open this file with Tools › Execute Python Script.',
+    '언리얼 컨트롤릭 내보내기 실패: {p0}':
+        'Unreal Control Rig export failed: {p0}',
+    '저장: {p0}':
+        'Saved: {p0}',
+    '⚠ 빌드된 리그가 없습니다. CTRL Build에서 전체 리그 빌드를 먼저 실행해 주십시오.':
+        '⚠ There is no built rig. Please run Build Full Rig in CTRL Build first.',
+    '⚠ 업벡터가 Y — Unity입니다. 언리얼 FBX는 Z — Unreal로 내보내야 컨트롤릭이 맞게 붙습니다.':
+        '⚠ The up vector is Y — Unity. Export the FBX for Unreal with Z — Unreal so the Control Rig fits correctly.',
+    'FK Auto_Rotate 롤 비율({p0}): {p1}':
+        'FK Auto_Rotate roll ratios ({p0}): {p1}',
+    'RISO {p0} · 내보낸 날짜 {p1}':
+        'RISO {p0} · exported {p1}',
+    'RISO 언리얼 컨트롤릭 빌드 스크립트 — Blender 파일: {p0}':
+        'RISO Unreal Control Rig build script — Blender file: {p0}',
+    '경고: 해석하지 못한 표시 조건 {p0}개(언리얼에서는 항상 보임): {p1}':
+        'Warning: {p0} unresolved visibility conditions (always visible in Unreal): {p1}',
+    '공간 부모 {p0}개: {p1}':
+        '{p0} space parents: {p1}',
+    '리버스풋({p0}): 피벗 {p1}개 — {p2}':
+        'Reverse foot ({p0}): {p1} pivots — {p2}',
+    '빌드된 RISO 리그가 없습니다. 먼저 전체 리그 빌드를 실행해 주십시오.':
+        'There is no built RISO rig. Please run Build Full Rig first.',
+    '사용: 언리얼 콘텐츠 브라우저에서 SkeletalMesh 선택 → 툴 › Python 스크립트 실행 → 이 파일':
+        'Usage: select the SkeletalMesh in the Unreal Content Browser → Tools › Execute Python Script → this file',
+    '손가락 SDK({p0}): 컨트롤 {p1}개 · SDK 본 {p2}개':
+        'Finger SDK ({p0}): {p1} controls · {p2} SDK bones',
+    '언리얼 빌더 원본에서 RIG_DATA 자리를 찾지 못했습니다. RISO를 다시 설치해 주십시오.':
+        'Could not find the RIG_DATA line in the Unreal builder source. Please reinstall RISO.',
+    '언리얼 빌더 원본이 없습니다: {p0} — RISO를 다시 설치해 주십시오.':
+        'The Unreal builder source is missing: {p0} — please reinstall RISO.',
+    '언리얼 컨트롤릭: 컨트롤 {p0}개 · 뼈 {p1}개 · 사용자 속성 {p2}개 · 표시 조건 있는 컨트롤 {p3}개':
+        'Unreal Control Rig: {p0} controls · {p1} bones · {p2} user attributes · {p3} controls with visibility conditions',
+    '에드본 SDK({p0}): 컨트롤 {p1}개 · SDK 본 {p2}개':
+        'Addbone SDK ({p0}): {p1} controls · {p2} SDK bones',
+    '저장 폴더가 없습니다: {p0}':
+        'The save folder does not exist: {p0}',
+    '빌드한 리그를 읽어, 언리얼에서 그대로 실행하는 컨트롤릭 빌드 스크립트 하나로 저장합니다. 언리얼에서 SkeletalMesh를 선택한 뒤 툴 › Python 스크립트 실행으로 이 파일을 엽니다. 언어는 지금 RISO 언어를 따르며 언리얼 빌드 로그도 같은 언어로 나옵니다':
+        'Reads the built rig and saves it as a single Control Rig build script that runs as is in Unreal. In Unreal, select the SkeletalMesh and open this file with Tools › Execute Python Script. It uses the current RISO language, and the Unreal build log uses the same language',
+    '언리얼 컨트롤릭 빌드 스크립트를 저장할 폴더(비우면 바탕화면)':
+        'Folder for the Unreal Control Rig build script (empty = Desktop)',
+    '저장할 파일 이름(비우면 .blend 파일 이름 + _RISO_ControlRig.py)':
+        'File name to save (empty = .blend file name + _RISO_ControlRig.py)',
+    '내보낸 뒤 저장 폴더를 엽니다':
+        'Opens the save folder after export',
+    '빌드: {p0} PV를 굽는 면 위로 옮김 — 가이드에서 {p1} 이동(가이드와 면 사이 {p2})':
+        'Build: moved {p0} PV onto the bend plane — {p1} from the guide (guide to plane {p2})',
+    '경고: {p0} PV 가이드가 실제로 굽은 방향의 반대쪽에 있습니다 — PV를 굽은 쪽으로 옮겼습니다. 의도한 방향이 아니면 Skeleton의 팔꿈치·무릎 굽힘을 확인해 주십시오':
+        'Warning: the {p0} PV guide is on the opposite side of the actual bend — the PV was moved to the bend side. If this is not the intended direction, please check the elbow/knee bend of the Skeleton',
+    '리그 기준':
+        'Rig base',
+    '엔진 내보내기':
+        'Engine export',
+    '언리얼 컨트롤릭':
+        'Unreal Control Rig',
 }

@@ -17,6 +17,7 @@
 - **Body Rig** — analyzes a weighted skeleton and builds a control rig.
 - **Retarget** — applies Mixamo FBX animation to a RISO rig.
 - **Picker** — a picker for the controllers built with a RISO rig. You can also edit it or make your own.
+- **Unreal Control Rig export** — exports a single .py file that rebuilds the rig as an Unreal Control Rig (Body Rig → Plugin Setting → Engine export). Run it in the Unreal Editor (5.4 or later).
 
 ### Not supported yet
 
@@ -67,6 +68,7 @@ Characters and motions you rig or retarget follow their own licenses.
 - **Body Rig** — 웨이트가 있는 스켈레톤을 분석하고 컨트롤 리그를 만듭니다.
 - **Retarget** — Mixamo FBX 애니메이션을 RISO 리그에 입힙니다.
 - **Picker** — RISO 리그로 생성한 컨트롤러를 위한 피커입니다. 직접 피커를 수정하거나, 만들 수도 있습니다.
+- **Unreal Control Rig 내보내기** — 빌드한 리그를 언리얼 Control Rig로 옮기는 .py 파일 하나를 내보냅니다(Body Rig → Plugin Setting → 엔진 내보내기). 언리얼 에디터(5.4 이상)에서 실행하면 Control Rig가 만들어집니다.
 
 ### 아직 지원하지 않는 것
 
@@ -117,6 +119,7 @@ Characters and motions you rig or retarget follow their own licenses.
 - **Body Rig** — ウェイトのあるスケルトンを解析し、コントロールリグを作ります。
 - **Retarget** — Mixamo の FBX アニメーションを RISO リグに適用します。
 - **Picker** — RISO リグで作成したコントローラーのためのピッカーです。ピッカーを編集したり、自分で作ったりすることもできます。
+- **Unreal Control Rig 書き出し** — ビルドしたリグを Unreal の Control Rig に移す .py ファイルを 1 つ書き出します(Body Rig → Plugin Setting → エンジン書き出し)。Unreal エディタ(5.4 以降)で実行すると Control Rig が作成されます。
 
 ### まだ対応していないもの
 
