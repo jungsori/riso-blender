@@ -607,7 +607,8 @@ MARK_ORIENT_PLATFORM = "riso_orient_platform"
 # Tripo는 Custom과 같은 규칙(구분할 이름 단서가 없어 Custom으로 합침)
 # custom·tripo 5: 손가락 굽힘 평면 보정 조건 강화(FINGER_BEND_MIN_DEG·FINGER_BEND_MAX_DEV_DEG)
 # custom·tripo·biped 6: 언리얼 IK 본 정리(IK root = root 자리·방향, 자손 = IK root 방향, 바닥 맞추기에서 IK root 제외)
-RULE_VERSIONS = {"mixamo": ORIENT_RULES_VERSION, "custom": 6, "tripo": 6, "biped": 6}   # Biped = Custom 규칙(③에서 이름만 먼저)
+RULE_VERSIONS = {"mixamo": ORIENT_RULES_VERSION, "custom": 6, "tripo": 6, "biped": 6,
+                 "game": 6}   # Biped = Custom 규칙(③에서 이름만 먼저) · 게임 에셋 = Biped 흐름
 ROOT_LENGTH_RATIO = 0.25          # root 본 길이 = pelvis(또는 COG) 높이 × 이 값
 
 

@@ -143,15 +143,33 @@ from ..common.props import RISO_LogLine  # noqa: E402 — 로그 줄 형식은 �
 
 
 PLATFORMS = (("MIXAMO", "Mixamo"), ("TRIPO", "Tripo"), ("CUSTOM", "Custom"),
-             ("BIPED", "3ds Max Biped"))          # 끝에 붙임 — 파일엔 번호로 저장돼 앞 순서를 바꾸면 기존 값이 밀림
+             ("BIPED", "3ds Max Biped"),
+             ("GAME", "Game Asset"))              # 끝에 붙임 — 파일엔 번호로 저장돼 앞 순서를 바꾸면 기존 값이 밀림
+
+
+def _game_items():
+    from .core.game_assets import GAMES
+    return [(k, n, "") for k, n, _m in GAMES]
+
+
+_GAME_ITEMS = _game_items()                        # Blender는 목록을 붙잡아 둬야 한다(함수 목록이면 글자가 깨질 수 있음)
 
 
 def _on_platform(self, context):
     # 고른 소스를 아마추어에도 적어 둔다 — ①을 다시 해도 사용자의 선택이 유지되게
     if self.armature is not None:
         self.armature["riso_platform"] = self.platform.lower()
+        if self.platform == "GAME":                 # 게임 에셋 — 어떤 게임인지도 같이
+            from .core.game_assets import MARK_GAME
+            self.armature[MARK_GAME] = self.game_asset.lower()
         from .core.normalizer import orient_done_for
         self.hierarchy.mixamo_orient_done = orient_done_for(self.armature, self.platform.lower())
+
+
+def _on_game(self, context):
+    if self.armature is not None and self.platform == "GAME":
+        from .core.game_assets import MARK_GAME
+        self.armature[MARK_GAME] = self.game_asset.lower()
 
 
 def _apply_in_front(st):
@@ -258,6 +276,10 @@ class RISO_SceneSettings(bpy.types.PropertyGroup):
     platform: EnumProperty(
         name="Platform", items=[(k, n, "") for k, n in PLATFORMS], default="CUSTOM",
         description="감지가 틀리면 여기서 소스를 바꿔 주십시오.", update=_on_platform)
+    game_asset: EnumProperty(
+        name="Game", items=_GAME_ITEMS, default=_GAME_ITEMS[0][0],
+        description="게임 에셋의 게임을 고릅니다. 바꾼 뒤에는 ① 계층 검사부터 다시 실행해 주십시오.",
+        update=_on_game)
     global_scale_on: BoolProperty(name="Global Scale", default=True)
     weighted_bones: StringProperty(options={'HIDDEN'})   # 웨이트가 실린 뼈 이름(줄바꿈) — ②·빌드 때 갱신, 패널은 이것만 읽음
     strip_def_prefix: BoolProperty(name="Strip Deform Prefix", default=True,

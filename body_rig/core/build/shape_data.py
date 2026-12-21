@@ -324,7 +324,8 @@ SHAPE_PRESETS = {'addbone_set': ['circle', 'square', 'cube', 'sphere', 'arrow', 
  'spine_ik': ['circle'],
  'spine_set': ['cross'],
  'toe_fk': ['circle', 'square', 'diamond'],
- 'twist_fk': ['rectangle']}
+ 'twist_fk': ['rectangle'],
+ 'prop': ['cube', 'circle', 'square', 'sphere', 'diamond', 'cross', 'arrow']}
 
 ADDBONE_SET_ROWS = [('기본', ['circle', 'square', 'cube', 'sphere', 'arrow', 'cross', 'diamond']),
  ('의상', ['skirt', 'pants', 'necktie', 'ribbon', 'strap']),

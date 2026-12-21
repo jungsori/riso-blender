@@ -3486,4 +3486,49 @@ STRINGS = {
         'Engine export',
     '언리얼 컨트롤릭':
         'Unreal Control Rig',
+    # ── 게임 에셋(Genshin) ──
+    '게임 에셋의 게임을 고릅니다. 바꾼 뒤에는 ① 계층 검사부터 다시 실행해 주십시오.':
+        'Choose the game of the game asset. After changing it, run again from ① Hierarchy Check.',
+    '게임 에셋({p0}) 스켈레톤입니다. ②는 RISO 이름으로 보이게 분석하고, ③에서 실제 이름을 정리합니다':
+        'Game asset ({p0}) skeleton. ② analyzes it as RISO names, and ③ renames the actual bones',
+    'Genshin 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(무기 뼈는 유지)':
+        'Genshin cleanup: deleted {p0} unweighted game-system bones (weapon bones kept)',
+    'Genshin 정리: 감싸는 뼈 {p0}개 삭제 — Root를 Bip001의 부모로':
+        'Genshin cleanup: deleted {p0} wrapper bones — Root is now the parent of Bip001',
+    "Genshin 정리: Root가 없어 원점에 웨이트 없는 'Root' 본을 만들고 {p0}를 그 아래로 옮겼습니다":
+        "Genshin cleanup: no Root was found, so an unweighted 'Root' bone was created at the origin and {p0} was moved under it",
+    'Genshin 이름 정리: {p0}개 → RISO 이름(몸 · 엄지 · 트위스트 · 보조 뼈)':
+        'Genshin rename: {p0} bones → RISO names (body · thumb · twist · helper bones)',
+    '프랍 {p0}개 조인트':
+        'Prop, {p0} joints',
+    'Prop  ({p0}개)':
+        'Prop  ({p0})',
+    # ── 게임 에셋(Honkai: Star Rail) ──
+    'Honkai: Star Rail 정리: 웨이트 없는 뼈 {p0}개 삭제(얼굴 · 무기 뼈는 유지)':
+        'Honkai: Star Rail cleanup: deleted {p0} unweighted bones (face and weapon bones kept)',
+    'Honkai: Star Rail 정리: 감싸는 뼈 {p0}개 삭제 — 원점의 Main을 Root로':
+        'Honkai: Star Rail cleanup: deleted {p0} wrapper bones — Main at the origin is now Root',
+    'Honkai: Star Rail 이름 정리: {p0}개 → RISO 이름(몸 · 손가락 · 트위스트 · 보조 뼈)':
+        'Honkai: Star Rail rename: {p0} bones → RISO names (body · fingers · twist · helper bones)',
+    '컨트롤 미지원(얼굴 등) — 뼈는 그대로 둡니다':
+        'No controls (face etc.) — the bones are kept as they are',
+    # ── 게임 에셋(Honkai Impact 3rd) ──
+    'Honkai Impact 3rd 정리: 붙어 있던 애니메이션({p0})의 연결을 끊고 바인드 자세로 되돌렸습니다(애니메이션 데이터는 파일에 남김)':
+        'Honkai Impact 3rd cleanup: unlinked the attached animation ({p0}) and returned to the bind pose (the animation data stays in the file)',
+    'Honkai Impact 3rd 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(무기 · 메쉬가 붙은 뼈는 유지)':
+        'Honkai Impact 3rd cleanup: deleted {p0} unweighted game system bones (weapon bones and bones with attached meshes kept)',
+    'Honkai Impact 3rd 정리: 감싸는 뼈 {p0}개 삭제':
+        'Honkai Impact 3rd cleanup: deleted {p0} wrapper bones',
+    "Honkai Impact 3rd 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
+        "Honkai Impact 3rd cleanup: created an unweighted 'Root' bone at the origin and moved Bip001 under it",
+    'Honkai Impact 3rd 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})':
+        'Honkai Impact 3rd cleanup: moved {p0} weighted groups outside Bip001 under Root ({p1})',
+    'Honkai Impact 3rd 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})':
+        'Honkai Impact 3rd cleanup: {p0} bones with directly attached meshes set as props ({p1})',
+    'Honkai Impact 3rd 정리: 허벅지 · 위팔 트위스트 {p0}개의 부모를 Pelvis · UpperArm으로 옮겼습니다(위치 · 바인드 · 웨이트는 그대로)':
+        'Honkai Impact 3rd cleanup: reparented {p0} thigh and upper-arm twist bones to Pelvis and UpperArm (position, bind and weights unchanged)',
+    'Honkai Impact 3rd 이름 정리: {p0}개 → RISO 이름(몸 · 엄지 · 트위스트 · 보조 뼈)':
+        'Honkai Impact 3rd rename: {p0} bones → RISO names (body · thumb · twist · helper bones)',
+    'Honkai Impact 3rd: 두 번째 몸(쌍둥이)을 Twin 애드본 그룹으로 정리했습니다':
+        'Honkai Impact 3rd: the second body (twin) was organized as the Twin addbone group',
 }

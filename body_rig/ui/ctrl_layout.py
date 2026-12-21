@@ -235,6 +235,18 @@ def build_sections(st):
                     color=kids[0]["color"] if kids else None, children=kids)
         root["addbone_root"] = True
         out.append(root)
+    props_ = [c for c in comps if c.comp_type == "prop"]
+    if props_:                                     # 프랍(무기 자리) — 애드본과 따로
+        kids = []
+        for c in props_:
+            main = f"prop_{c.comp_name}"
+            sec = _sec(f"p_{c.name}", tr("{p0}  ({p1}개 조인트)", p0=f"Prop_{c.comp_name}", p1=len(c.joints)),
+                       [main] if main in have else [], comp=c, side=c.side)
+            if len(c.joints) > 1:
+                sec["per"] = {main: per_of(main, [j.name for j in c.joints])}
+            kids.append(sec)
+        out.append(_sec("prop", tr("Prop  ({p0}개)", p0=len(props_)), [],
+                        color=kids[0]["color"] if kids else None, children=kids))
     if "master_set" in have:                       # Maya판: Master_Set 섹션은 항상
         sec = _sec("master_set", "Master_Set", ["master_set"], comps=[])
         sec["flag"] = "master_set_on"

@@ -28,7 +28,8 @@ def side_color(side: str) -> RGB:
 
 
 # Maya판 _rebuild_ctrl_sections_impl가 섹션 안에서 직접 정하는 기본색(표에 없음, 좌우 구분 없음)
-SECTION_COLORS = {"twist_fk": "#00ff00", "master_set": "#ffff00", "addbone_set": "#ffff00"}
+SECTION_COLORS = {"twist_fk": "#00ff00", "master_set": "#ffff00", "addbone_set": "#ffff00",
+                  "prop": "#00ffff"}     # 프랍 — 애드본(초록)과 구분되는 하늘색
 ADDBONE_COLOR = "#00ff00"       # 애드본 FK·IK
 
 

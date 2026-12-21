@@ -9,7 +9,7 @@ Maya판 대응
   _add_addbone_subkey_attrs        세부 키마다 {키}_Set ── → (IK 켠 체인) IKFK·FK/IK_visibility·SS_Intensity·
                                    IK_Stretch_AND_Squash → (2본 이상) FK_Rx·Ry·Rz·intensity·weight_root·(mid)·tip
   _build_master_set_ctrl_attrs     CTRL_vis_OnOff ── → Root·Root_Sub·COG·COG_Sub·Pelvis·Spine·Neck·Head·Eye·
-                                   L/R_arm·L/R_leg·Twist·addbone_{그룹}·addbone (0/1, 기본 1)
+                                   L/R_arm·L/R_leg·Twist·addbone_{그룹}·addbone·Prop (0/1, 기본 1)
   _build_master_set_ctrl_wiring    → 부위 그룹 visibility  (Blender판: 그 부위 컨트롤의 hide 드라이버에 조건 추가)
   _build_set_parent_ctrl_prtcon    Set CTRL 오프셋들이 Set_parent_CTRL을 따라감 (Blender판: 자식)
   _build_set_parent_ctrl_follow    Follow(Root·COG·Head) → Root_sub·COG_sub·head 컨트롤 (Blender판: Armature)
@@ -868,6 +868,11 @@ class SetPart:
             groups.append(("addbone", sorted({dc[j.name] for c in lay["standalone"] for j in c.joints
                                               if j.name in dc} | {ik_of[c.name] for c in lay["standalone"]
                                                                   if c.name in ik_of})))
+        # 프랍(무기 자리 · 무기) — 켜진 프랍 컨트롤 전부를 한 속성으로(애드본 뒤)
+        prop_bs = sorted({x for c in comps if c["type"] == "prop" and c.get("enabled", True)
+                          for x in of_comp(c)})
+        if prop_bs:
+            groups.append(("Prop", prop_bs))
         ctx.add_separator(ctrl, "CTRL_vis_OnOff")
         for lab, bs in groups:
             ctx.add_prop(ctrl, lab, 1, min=0, max=1)

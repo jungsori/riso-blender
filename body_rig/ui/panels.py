@@ -52,6 +52,8 @@ def display_name(c) -> str:
     t = c.comp_type
     if t == "root":
         return {"COG": "COG", "pelvis": "Pelvis"}.get(c.notes, "Root")
+    if t == "prop":
+        return f"Prop_{c.comp_name}"
     if t == "extra":
         return f"Addbone_{c.comp_name}"
     if t == "excluded":
@@ -100,6 +102,8 @@ def display_tag(c, h) -> str:
     if disp == "Pelvis":
         return "pelvis"
     t = c.comp_type
+    if t == "prop":
+        return "prop"
     if t == "extra":
         return "addbone"
     if t == "excluded":                         # 분석 때 언어로 저장된 설명 → 지금 언어로
@@ -111,8 +115,11 @@ def display_tag(c, h) -> str:
     return t
 
 
-def _platform_label(key: str) -> str:
+def _platform_label(key: str, game: str = "") -> str:
     from ..props import PLATFORMS
+    if key == "GAME":                                   # 게임 에셋은 게임 이름으로(예: ③ Genshin 스켈레톤 일반화)
+        from ..core.game_assets import GAMES
+        return next((n for k, n, _m in GAMES if k == game), dict(PLATFORMS)[key])
     return dict(PLATFORMS).get(key, key)
 
 
@@ -316,7 +323,10 @@ def _draw_section(layout, st, states, sec, depth=0):
         hd, bd = _box_panel(layout, states, "mirror")
         fix = hd.row(align=True)
         fix.alignment = 'LEFT'
-        fix.prop(st, "ctrl_mirror", text=tr("L → R 미러링"))
+        # 애드본 섹션과 같은 모양: 테두리 없는 체크 아이콘 + 제목(제목은 접기·펴기)
+        fix.prop(st, "ctrl_mirror", text="", emboss=False,
+                 icon='CHECKBOX_HLT' if st.ctrl_mirror else 'CHECKBOX_DEHLT')
+        _box_title(hd, states, "mirror", tr("L → R 미러링"))
         if bd:
             note = bd.column(align=True)
             note.active = False
@@ -338,15 +348,12 @@ def _draw_section(layout, st, states, sec, depth=0):
     first = st.ctrl_shapes.get(sec["color"]) if sec["color"] else None
     hd, bd = _box_panel(layout, states, sec["id"])
     # 켜기·끄기 — 애드본만(선택적인 부위). 나머지 계층·팔다리 섹션은 항상 빌드
-    comps = [c for c in (sec.get("comps") or []) if c.comp_type == "extra"]
+    comps = [c for c in (sec.get("comps") or []) if c.comp_type in ("extra", "prop")]   # 생성 켜기·끄기 칸
     on = True
     if comps:                                        # 켜기·끄기 칸도 폭 고정(꺾쇠 칸과 같은 이유)
         fix = hd.row(align=True)
         fix.alignment = 'LEFT'
-    if len(comps) == 1:
-        fix.prop(comps[0], "enabled", text="")
-        on = comps[0].enabled
-    elif comps:
+    if comps:                                        # 개수와 상관없이 같은 모양(애드본 기준 아이콘 버튼)
         on = all(c.enabled for c in comps)
         op = fix.operator("riso.toggle_section", text="", emboss=False,
                           icon='CHECKBOX_HLT' if on else 'CHECKBOX_DEHLT')
@@ -743,7 +750,7 @@ class BodyUI:
         r = steps.row()
         r.scale_y = 1.3
         r.operator("riso.mixamo_generalize",
-                   text=tr("③ {p0} 스켈레톤 일반화", p0=_platform_label(st.platform)))
+                   text=tr("③ {p0} 스켈레톤 일반화", p0=_platform_label(st.platform, st.game_asset)))
 
         rows = _hier_rows(h) if h.checked else []
         info = layout                                     # 묶음 상자 없이(간결하게) — 구역 사이는 구분선
@@ -759,6 +766,13 @@ class BodyUI:
             pick.enabled = not done
             pick.prop(st, "platform", text="")
             sub.label(text=tr("일반화 완료") if done else tr("일반화 필요"))
+            if st.platform == "GAME":
+                # 게임 에셋 — Platform 바로 아래에 게임 선택 칸(게임마다 이름 규칙이 달라서)
+                row = col.box().split(factor=0.3)
+                row.label(text="Game:")
+                gp = row.row(align=True)
+                gp.enabled = not done
+                gp.prop(st, "game_asset", text="")
             for key, val in rows:
                 row = col.box().split(factor=0.3)
                 row.label(text=f"{key}:")

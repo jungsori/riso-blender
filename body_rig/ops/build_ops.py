@@ -44,12 +44,12 @@ def _plugin_version() -> str:
 
 
 def _comps(st, only_enabled=False):
-    """only_enabled: 체크를 끈 애드본은 빌드 대상에서 뺀다(켜기·끄기는 애드본만 — 나머지는 항상 빌드).
+    """only_enabled: 체크를 끈 애드본 · 프랍은 빌드 대상에서 뺀다(켜기·끄기는 애드본 · 프랍만 — 나머지는 항상 빌드).
     스킨 웨이트가 없는 트위스트 컴포넌트는 언제나 뺀다(컨트롤을 만들지 않고 그 팔·다리는 트위스트 없는 구조 — Maya판)."""
     return [dict(type=c.comp_type, side=c.side, name=c.comp_name, notes=c.notes,
-                 enabled=c.enabled or c.comp_type != "extra",
+                 enabled=c.enabled or c.comp_type not in ("extra", "prop"),
                  joints=[j.name for j in c.joints], sub_joints=[j.name for j in c.sub_joints])
-            for c in st.components if (c.enabled or c.comp_type != "extra" or not only_enabled)
+            for c in st.components if (c.enabled or c.comp_type not in ("extra", "prop") or not only_enabled)
             and not (c.comp_type == "twist" and not c.has_weights)]
 
 
@@ -338,7 +338,7 @@ class RISO_OT_load_ctrl(bpy.types.Operator, ImportHelper):
             n = 0
             for key, en in data.get("components", {}).items():
                 c = st.components.get(key)
-                if c is not None and c.comp_type == "extra":   # 켜기·끄기는 애드본만
+                if c is not None and c.comp_type in ("extra", "prop"):   # 켜기·끄기는 애드본 · 프랍만
                     c.enabled = bool(en)
                     n += 1
             for key, v in data.get("options", {}).items():

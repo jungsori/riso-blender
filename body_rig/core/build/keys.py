@@ -107,6 +107,13 @@ def component_keys(comp_type: str, side: str, name: str, notes: str, joints=()) 
     if comp_type == "toe":
         # Maya판: Toe 셰이프·색은 한 칸(toe_{side}) — 발가락마다 개별 지정
         return [(per_key(f"toe_{s}", name), name.replace("toe_", ""), "toe_fk", "circle")]
+    if comp_type == "prop":
+        # 프랍: 한 칸(prop_{이름}) — 2마디 이상이면 관절마다 개별 지정(애드본과 같은 규칙)
+        main = f"prop_{name}"
+        out = [(main, "FK", "prop", "cube")]
+        if len(joints) > 1:
+            out += [(per_key(main, j), j, "prop", "cube") for j in joints]
+        return out
     if comp_type == "extra":
         main = f"addbone_{name}"
         out = [(main, "FK", main, "circle")]

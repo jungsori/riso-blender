@@ -54,10 +54,17 @@ def raw_group_base(comp_name: str) -> str:
     return base if base else comp_name
 
 
+_POS_CODE_TAIL_RE = re.compile(r"^(.*[a-z])[FBUDMLRC]{1,2}$")
+
+
 def merge_word(base: str) -> str:
-    """'그룹 묶기'에 쓰는 첫 단어 — 끝에 붙은 숫자는 뗀다(Skirt0 · Skirt1 → Skirt). 숫자뿐이면 그대로."""
+    """'그룹 묶기'에 쓰는 첫 단어 — 끝에 붙은 숫자는 뗀다(Skirt0 · Skirt1 → Skirt). 숫자뿐이면 그대로.
+    소문자 뒤에 대문자로 붙은 위치 · 순번 코드 1~2글자도 뗀다(HairL · HairFM · SkirtBL · HairB → Hair/Skirt).
+    묶기를 끄면 원래 이름대로 나뉜다."""
     first = base.split("_")[0]
-    return re.sub(r"\d+$", "", first) or first
+    first = re.sub(r"\d+$", "", first) or first
+    m = _POS_CODE_TAIL_RE.match(first)
+    return m.group(1) if m else first
 
 
 def group_key(comp_name: str, merge_prefixes=()) -> str:
@@ -80,11 +87,13 @@ def merge_candidates(comp_names) -> Dict[str, List[str]]:
 
 
 def sub_key(name: str) -> str:
-    """세부 키(번호와 좌우를 뗀 것). hair_twintails_bangs_01_l → hair_twintails_bangs."""
+    """세부 키(번호 · 좌우 · 한 글자 순번을 뗀 것). hair_twintails_bangs_01_l → hair_twintails_bangs,
+    HairL_a_00 · HairL_b_00 → HairL."""
     n = name
-    for _ in range(4):
+    for _ in range(5):
         m = SIDE_TAIL_RE.sub("", n)
         m = re.sub(r"_?\d+$", "", m)
+        m = re.sub(r"_[a-z]$", "", m)
         if m == n:
             break
         n = m

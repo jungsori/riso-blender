@@ -25,7 +25,8 @@ from .root import CTRL_SCALE_X, char_length
 from ..colors import default_color
 from ..engine import tr
 
-FK_SIZE = {"finger": 0.3, "toe": 0.3, "clavicle": 1.5, "extra": 0.8, "twist": 0.75, "limb": 1.0}   # 쇄골: Maya판 1.5배
+FK_SIZE = {"finger": 0.3, "toe": 0.3, "clavicle": 1.5, "extra": 0.8, "twist": 0.75, "limb": 1.0,
+           "prop": 0.6}   # 쇄골: Maya판 1.5배
 CLAVICLE_ROT = (math.radians(90), 0.0, 0.0)       # 위젯 −Z(막대) → 본 +Y(뼈 방향)
 
 
@@ -111,6 +112,13 @@ class FKPart:
                     main = f"twist_{self._limb_of(ctx, j)}_fk_{s}"
                     out.append((j, f"{self._short(j)}_CTRL", main, "rectangle", FK_SIZE["twist"] * nu, None))
                     self.per[out[-1][1]] = per_key(main, j)
+            elif t == "prop" and c.get("enabled", True):
+                # 프랍(무기 자리): 부모 뼈의 컨트롤을 따라가는 FK 하나씩 — Follow(손 · 몸 · 월드 전환)는 이후 설계
+                main = f"prop_{c['name']}"
+                for j in joints:
+                    out.append((j, f"{self._short(j)}_CTRL", main, "cube", FK_SIZE["prop"] * nu, None))
+                    if len(joints) > 1:
+                        self.per[out[-1][1]] = per_key(main, j)
             elif t == "extra" and c.get("enabled", True):
                 for j in joints:
                     out.append((j, f"{self._short(j)}_FK_CTRL", f"addbone_{c['name']}", "circle",

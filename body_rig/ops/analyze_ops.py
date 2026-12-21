@@ -81,9 +81,32 @@ def _make_reader(scene, arm):
     from ..core import biped
     reader = BlenderBoneReader(arm)
     names = [b.name for b in arm.data.bones]
+    game = _game_module(scene, arm)
+    if game is not None:                       # 게임 에셋 — 그 게임의 이름표로 보이는 창(몸은 Biped 규칙)
+        if arm.get(biped.MARK_RENAMED):        # ③ 뒤 — 이미 RISO 이름이라 이름표를 다시 씌우지 않음
+            reader.twist_tree = True           # 트위스트는 계속 가지째 모음
+            reader.no_ctrl_roots = getattr(game.AliasReader, "no_ctrl_roots", ())   # 얼굴 등 컨트롤 미지원 묶음도 계속
+            reader.prop_names = set(arm.get(getattr(game, "MARK_MESH_PROPS", ""), []) or [])  # 메쉬 붙은 뼈 = 프랍
+            return reader
+        if hasattr(game, "make_reader"):       # 웨이트 · 메쉬 붙은 뼈까지 보는 게임(Honkai 3rd)
+            return game.make_reader(reader, arm)
+        return game.AliasReader(reader, names, biped.parents_of(arm))
     if scene.riso.platform == "BIPED" or arm.get(nz.MARK_PLATFORM) == biped.PLATFORM or biped.detect(names):
         return biped.AliasReader(reader, names, biped.parents_of(arm))
     return reader
+
+
+def _game_module(scene, arm):
+    """Platform이 Game Asset이면 그 게임 모듈(core/game_assets/…), 아니면 None."""
+    from ..core import game_assets
+    if scene.riso.platform != "GAME" and arm.get(nz.MARK_PLATFORM) != game_assets.PLATFORM:
+        return None
+    return game_assets.module_of(str(arm.get(game_assets.MARK_GAME, "")) or scene.riso.game_asset)
+
+
+def _game_label(key):
+    from ..core import game_assets
+    return next((n for k, n, _m in game_assets.GAMES if k == (key or "").upper()), key or "")
 
 
 def _real(reader, name):
@@ -197,8 +220,8 @@ def ensure_ctrl_keys(st):
                 if i >= 0:
                     st.ctrl_shapes.remove(i)
     for c in st.components:
-        if c.comp_type != "extra":
-            c.enabled = True                       # 켜기·끄기는 애드본만(나머지는 항상 빌드)
+        if c.comp_type not in ("extra", "prop"):
+            c.enabled = True                       # 켜기·끄기는 애드본 · 프랍만(나머지는 항상 빌드)
         for key, label, preset, shape in component_keys(c.comp_type, c.side, c.comp_name, c.notes,
                                                         [j.name for j in c.joints]):
             ensure(key, label, preset, shape, c.name, c.side)
@@ -253,8 +276,26 @@ class RISO_OT_check_hierarchy(bpy.types.Operator):
             if st.root_bone in renamed:
                 st.root_bone = renamed[st.root_bone]
 
+        # 게임 에셋(Genshin 등): 사용자가 고른 게임, 고른 적이 없으면 이름으로 감지 → 루트를 찾기 전에 정리
+        # (웨이트 없는 게임 시스템 뼈 · 감싸는 뼈 삭제, Root를 몸의 부모로 — 바인드·웨이트는 그대로)
+        from ..core import game_assets
+        _chosen = str(arm.get(nz.MARK_PLATFORM, ""))
+        if _chosen == game_assets.PLATFORM:
+            game_key = (str(arm.get(game_assets.MARK_GAME, "")) or st.game_asset).upper()
+        elif not _chosen:
+            game_key = game_assets.detect([b.name for b in arm.data.bones])
+        else:
+            game_key = None
+        game_mod = game_assets.module_of(game_key) if game_key else None
+        if game_mod is not None:
+            arm[nz.MARK_PLATFORM] = game_assets.PLATFORM
+            arm[game_assets.MARK_GAME] = game_key.lower()
+            game_mod.cleanup(arm, _logger(scene))
+            if st.root_bone and st.root_bone not in arm.data.bones:
+                st.root_bone = ""
+
         from ..core import platform_names           # Tripo 등 플랫폼 스켈레톤 이름(ActorCore·VRM·Unity) → RISO 이름
-        renamed = platform_names.apply_platform_names(arm, _logger(scene))
+        renamed = platform_names.apply_platform_names(arm, _logger(scene)) if game_mod is None else {}
         if st.root_bone in renamed:
             st.root_bone = renamed[st.root_bone]
         _rt = st.root_bone or _auto_root(arm, "")[0]  # Root 칸이 비어 있으면 자동으로 고를 본(최상위 본)
@@ -279,7 +320,9 @@ class RISO_OT_check_hierarchy(bpy.types.Operator):
         chosen = str(arm.get(nz.MARK_PLATFORM, "")).upper()
         # Tripo-Mixamo(mixamorig: 이름)도 MIXAMO — Blender는 아마추어가 기본이라 Maya판의 Armature 단서로
         # Mixamo 사이트 FBX와 가를 수 없다(core/platform_names.py 모듈 설명 참고, 2026-11-17 결정)
-        st.platform = chosen if chosen in ("MIXAMO", "TRIPO", "CUSTOM", "BIPED") else (
+        if game_mod is not None:
+            st.game_asset = game_key.upper()
+        st.platform = "GAME" if game_mod is not None else chosen if chosen in ("MIXAMO", "TRIPO", "CUSTOM", "BIPED") else (
             "MIXAMO" if res.is_mixamo else
             "BIPED" if biped.detect([b.name for b in arm.data.bones]) else
             "TRIPO" if arm.get(platform_names.MARK_PLATFORM_NAMES) else "CUSTOM")
@@ -294,6 +337,9 @@ class RISO_OT_check_hierarchy(bpy.types.Operator):
                       p0=res.root or "-", p1=cog, p2=pel))
         if res.is_mixamo:
             log(scene, tr("Mixamo 리그로 감지되었습니다. ② 분석 시 이름이 자동으로 정리됩니다"))
+        elif st.platform == "GAME":
+            log(scene, tr("게임 에셋({p0}) 스켈레톤입니다. ②는 RISO 이름으로 보이게 분석하고, ③에서 실제 이름을 정리합니다",
+                          p0=_game_label(st.game_asset)))
         elif st.platform == "BIPED":
             log(scene, tr("3ds Max Biped 스켈레톤으로 감지되었습니다. ②는 이름 그대로 분석하고, ③에서 RISO 이름으로 정리합니다"))
         self.report({'INFO'}, tr("계층 검사 완료"))
@@ -431,11 +477,13 @@ class RISO_OT_mixamo_generalize(bpy.types.Operator):
                         st.root_bone = "Pelvis"
                 nz.apply_orient_specs(arm, nz.mixamo_specs, "mixamo", lg, bend=bend)
                 arm[nz.MARK_MIXAMO_RIG] = True
-            elif pf == "biped":
+            elif pf in ("biped", "game"):
                 # 3ds Max Biped: 이름을 RISO 이름으로 → 단독 뿌리(Bip001) 삭제 → 끝마디(_end) 삭제 → ② 내부 재실행 → Custom 오리엔트
+                # 게임 에셋: 몸은 Biped와 같고, 이름표만 그 게임 것(엄지 · 트위스트 · 보조 뼈까지)
                 from ..core import biped
+                game = _game_module(scene, arm) if pf == "game" else None
                 if not arm.get(biped.MARK_RENAMED):
-                    mp = biped.rename(arm, lg)
+                    mp = (game.rename if game is not None else biped.rename)(arm, lg)
                     st.root_bone = mp.get(st.root_bone, st.root_bone)
                     biped.rename_settings(st, mp)                 # 트위스트 비율·컨트롤 설정 칸(뼈 이름 열쇠)도 새 이름으로
                     roots = biped.delete_biped_roots(arm, lg)          # Bip001 — 자식은 그 부모로
