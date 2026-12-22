@@ -3491,12 +3491,14 @@ STRINGS = {
         'ゲームアセットのゲームを選びます。変更した後は ① 階層チェックからやり直してください。',
     '게임 에셋({p0}) 스켈레톤입니다. ②는 RISO 이름으로 보이게 분석하고, ③에서 실제 이름을 정리합니다':
         'ゲームアセット({p0})のスケルトンです。② は RISO の名前として解析し、③ で実際の名前を整理します',
+    "게임 에셋 이름 정리: 뼈와 이름이 겹쳐 메쉬 '{p0}'의 이름을 '{p1}'로 바꿨습니다":
+        "ゲームアセット名前整理: ボーンと名前が重なるため、メッシュ '{p0}' の名前を '{p1}' に変更しました",
     'Genshin 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(무기 뼈는 유지)':
         'Genshin 整理: ウェイトのないゲームシステムのボーンを {p0} 個削除しました(武器のボーンは残します)',
-    'Genshin 정리: 감싸는 뼈 {p0}개 삭제 — Root를 Bip001의 부모로':
-        'Genshin 整理: 包むボーンを {p0} 個削除しました — Root を Bip001 の親にしました',
-    "Genshin 정리: Root가 없어 원점에 웨이트 없는 'Root' 본을 만들고 {p0}를 그 아래로 옮겼습니다":
-        "Genshin 整理: Root がないため、原点にウェイトのない 'Root' ボーンを作り、{p0} をその下に移しました",
+    'Genshin 정리: 감싸는 뼈 {p0}개 삭제 — root를 Bip001의 부모로':
+        'Genshin 整理: 包むボーンを {p0} 個削除しました — root を Bip001 の親にしました',
+    "Genshin 정리: root가 없어 원점에 웨이트 없는 'root' 본을 만들고 {p0}를 그 아래로 옮겼습니다":
+        "Genshin 整理: root がないため、原点にウェイトのない 'root' ボーンを作り、{p0} をその下に移しました",
     'Genshin 이름 정리: {p0}개 → RISO 이름(몸 · 엄지 · 트위스트 · 보조 뼈)':
         'Genshin 名前整理: {p0} 個 → RISO の名前(体 · 親指 · ツイスト · 補助ボーン)',
     '프랍 {p0}개 조인트':
@@ -3506,8 +3508,8 @@ STRINGS = {
     # ── 게임 에셋(Honkai: Star Rail) ──
     'Honkai: Star Rail 정리: 웨이트 없는 뼈 {p0}개 삭제(얼굴 · 무기 뼈는 유지)':
         'Honkai: Star Rail 整理: ウェイトのないボーンを {p0} 個削除しました(顔と武器のボーンは残します)',
-    'Honkai: Star Rail 정리: 감싸는 뼈 {p0}개 삭제 — 원점의 Main을 Root로':
-        'Honkai: Star Rail 整理: 包むボーンを {p0} 個削除しました — 原点の Main を Root にしました',
+    'Honkai: Star Rail 정리: 감싸는 뼈 {p0}개 삭제 — 원점의 Main을 root로':
+        'Honkai: Star Rail 整理: 包むボーンを {p0} 個削除しました — 原点の Main を root にしました',
     'Honkai: Star Rail 이름 정리: {p0}개 → RISO 이름(몸 · 손가락 · 트위스트 · 보조 뼈)':
         'Honkai: Star Rail 名前整理: {p0} 個 → RISO の名前(体 · 指 · ツイスト · 補助ボーン)',
     '컨트롤 미지원(얼굴 등) — 뼈는 그대로 둡니다':
@@ -3519,10 +3521,10 @@ STRINGS = {
         'Zenless Zone Zero 整理: ウェイトのないゲームシステムボーンを {p0} 個削除(顔・武器・メッシュが付いたボーンは維持)',
     'Zenless Zone Zero 정리: 감싸는 뼈 {p0}개 삭제({p1})':
         'Zenless Zone Zero 整理: ラッパーボーンを {p0} 個削除({p1})',
-    "Zenless Zone Zero 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
-        "Zenless Zone Zero 整理: 原点にウェイトのない 'Root' ボーンを作成し、Bip001 をその下に移動しました",
-    'Zenless Zone Zero 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})':
-        'Zenless Zone Zero 整理: Bip001 の外にあるウェイト付きのまとまり {p0} 個を Root の下へ({p1})',
+    "Zenless Zone Zero 정리: 원점에 웨이트 없는 'root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
+        "Zenless Zone Zero 整理: 原点にウェイトのない 'root' ボーンを作成し、Bip001 をその下に移動しました",
+    'Zenless Zone Zero 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 root 아래로({p1})':
+        'Zenless Zone Zero 整理: Bip001 の外にあるウェイト付きのまとまり {p0} 個を root の下へ({p1})',
     'Zenless Zone Zero 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})':
         'Zenless Zone Zero 整理: メッシュが直接付いたボーン {p0} 個をプロップに({p1})',
     'Zenless Zone Zero 이름 정리: {p0}개 → RISO 이름(몸 · 트위스트 · 보조 뼈, 얼굴은 그대로)':
@@ -3534,10 +3536,10 @@ STRINGS = {
         'Honkai Impact 3rd 整理: ウェイトのないゲームシステムボーンを {p0} 個削除(武器・メッシュが付いたボーンは維持)',
     'Honkai Impact 3rd 정리: 감싸는 뼈 {p0}개 삭제':
         'Honkai Impact 3rd 整理: ラッパーボーンを {p0} 個削除',
-    "Honkai Impact 3rd 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
-        "Honkai Impact 3rd 整理: 原点にウェイトのない 'Root' ボーンを作成し、Bip001 をその下に移動しました",
-    'Honkai Impact 3rd 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})':
-        'Honkai Impact 3rd 整理: Bip001 の外にあるウェイト付きのまとまり {p0} 個を Root の下へ({p1})',
+    "Honkai Impact 3rd 정리: 원점에 웨이트 없는 'root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
+        "Honkai Impact 3rd 整理: 原点にウェイトのない 'root' ボーンを作成し、Bip001 をその下に移動しました",
+    'Honkai Impact 3rd 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 root 아래로({p1})':
+        'Honkai Impact 3rd 整理: Bip001 の外にあるウェイト付きのまとまり {p0} 個を root の下へ({p1})',
     'Honkai Impact 3rd 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})':
         'Honkai Impact 3rd 整理: メッシュが直接付いたボーン {p0} 個をプロップに({p1})',
     'Honkai Impact 3rd 정리: 허벅지 · 위팔 트위스트 {p0}개의 부모를 Pelvis · UpperArm으로 옮겼습니다(위치 · 바인드 · 웨이트는 그대로)':

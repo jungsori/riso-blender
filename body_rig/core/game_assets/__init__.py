@@ -44,3 +44,41 @@ def detect(names):
         if module_of(gk).detect(names):
             return gk
     return None
+
+
+ROOT = "root"          # ①이 남기는 루트 본 이름 — RISO 관례(소문자)
+SRC_ROOT = "Root"      # 원본 게임 파일(과 1.1.2까지 정리한 파일)의 루트 이름
+
+
+def unify_root_name(arm):
+    """원본의 Root 본 → root. cleanup 앞에서 부른다(웨이트 · 애니메이션 연결은 Blender가 같이 옮긴다)."""
+    bones = arm.data.bones
+    if SRC_ROOT not in bones or ROOT in bones:
+        return False
+    bones[SRC_ROOT].name = ROOT
+    return True
+
+
+def free_bone_names(arm, log=None):
+    """③ 이름 정리 뒤 — 뼈와 이름이 같은 메쉬 오브젝트(무기 메쉬 'Weapon' 등)를 '{이름}_Mesh'로 바꾼다.
+    Blender에서는 겹쳐도 되지만, 엔진용 FBX에서는 뼈와 메쉬가 같은 이름의 노드가 되어 언리얼이 뼈 이름을 바꿀 수 있다.
+    이 뼈대의 메쉬만 보고, 링크된 메쉬는 건드리지 않는다. {원래: 새} 반환."""
+    import bpy
+    from .. import normalizer as nz
+    bones, out = arm.data.bones, {}
+    skinned = set(nz.skinned_meshes(arm))
+    for ob in list(bpy.data.objects):
+        if ob.type != 'MESH' or ob.name not in bones or not (ob in skinned or ob.parent is arm):
+            continue
+        if ob.library is not None or ob.override_library is not None:
+            continue
+        old, k = ob.name, 2
+        new = old + "_Mesh"
+        while new in bpy.data.objects or new in bones:
+            new, k = "{}_Mesh{}".format(old, k), k + 1
+        ob.name = new
+        out[old] = new
+        if log:
+            from ....common.i18n import tr
+            log(tr("게임 에셋 이름 정리: 뼈와 이름이 겹쳐 메쉬 '{p0}'의 이름을 '{p1}'로 바꿨습니다", p0=old, p1=new))
+    return out

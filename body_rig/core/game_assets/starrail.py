@@ -26,7 +26,7 @@ from .. import biped
 from .genshin import _NEUTRAL as _NEUTRAL_BASE
 
 GAME = "starrail"
-ROOT = "Root"
+ROOT = "root"
 MAIN = "Main"
 FACE_ROOT = "joint_skin_GRP"
 MARK_CLEANED = "riso_game_cleaned"
@@ -170,6 +170,8 @@ def rename_map(names, parents=None):
     out, used = {}, set(names)
     for n in names:
         new = tent[n]
+        if new and new.lower() == ROOT:            # 보조 뼈 'Bone_Root' 등 — 루트와 대소문자만 다른 이름을 만들지 않는다
+            new = ROOT
         if not new or new == n:
             continue
         cand, k = new, 2
@@ -254,7 +256,7 @@ def cleanup(arm, log=None):
     if log:
         log(tr("Honkai: Star Rail 정리: 웨이트 없는 뼈 {p0}개 삭제(얼굴 · 무기 뼈는 유지)", p0=len(dels)))
         if wraps or rename_main:
-            log(tr("Honkai: Star Rail 정리: 감싸는 뼈 {p0}개 삭제 — 원점의 Main을 Root로", p0=len(wraps)))
+            log(tr("Honkai: Star Rail 정리: 감싸는 뼈 {p0}개 삭제 — 원점의 Main을 root로", p0=len(wraps)))
     return out
 
 

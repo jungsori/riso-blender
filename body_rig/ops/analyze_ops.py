@@ -292,6 +292,8 @@ class RISO_OT_check_hierarchy(bpy.types.Operator):
         if game_mod is not None:
             arm[nz.MARK_PLATFORM] = game_assets.PLATFORM
             arm[game_assets.MARK_GAME] = game_key.lower()
+            if game_assets.unify_root_name(arm) and st.root_bone == game_assets.SRC_ROOT:
+                st.root_bone = game_assets.ROOT
             game_mod.cleanup(arm, _logger(scene))
             if st.root_bone and st.root_bone not in arm.data.bones:
                 st.root_bone = ""
@@ -502,6 +504,9 @@ class RISO_OT_mixamo_generalize(bpy.types.Operator):
                     comps = [dict(type=c.comp_type, side=c.side, name=c.comp_name, notes=c.notes,
                                   joints=[j.name for j in c.joints], sub_joints=[j.name for j in c.sub_joints])
                              for c in st.components if c.enabled]
+                if game is not None:
+                    from ..core import game_assets
+                    game_assets.free_bone_names(arm, lg)          # 뼈와 같은 이름의 메쉬 → {이름}_Mesh
                 nz.apply_orient_specs(arm, nz.custom_specs_builder(comps, up), pf, lg, bend=bend)
             else:
                 # Tripo는 Custom과 같은 규칙(구분할 이름 단서가 없어 Custom으로 합침)

@@ -27,7 +27,7 @@ from .. import biped
 from .starrail import _NEUTRAL as _NEUTRAL_HSR
 
 GAME = "honkai3"
-ROOT = "Root"
+ROOT = "root"
 BODY = "Bip001"
 MARK_CLEANED = "riso_game_cleaned"
 MARK_MESH_PROPS = "riso_mesh_props"            # 메쉬가 직접 붙은(몸 뼈가 아닌) 뼈 — 프랍. ③에서 새 이름으로 갱신
@@ -217,6 +217,8 @@ def rename_map(names, parents=None, weighted=None):
     out, used = {}, set(names)
     for n in names:
         new = tent[n]
+        if new and new.lower() == ROOT:            # 보조 뼈 'Bone_Root' 등 — 루트와 대소문자만 다른 이름을 만들지 않는다
+            new = ROOT
         if not new or new == n:
             continue
         cand, k = new, 2
@@ -378,9 +380,9 @@ def cleanup(arm, log=None):
         if wraps:
             log(tr("Honkai Impact 3rd 정리: 감싸는 뼈 {p0}개 삭제", p0=len(wraps)))
         if made:
-            log(tr("Honkai Impact 3rd 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다"))
+            log(tr("Honkai Impact 3rd 정리: 원점에 웨이트 없는 'root' 본을 만들고 Bip001을 그 아래로 옮겼습니다"))
         if moved:
-            log(tr("Honkai Impact 3rd 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})",
+            log(tr("Honkai Impact 3rd 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 root 아래로({p1})",
                    p0=len(moved), p1=", ".join(moved[:4])))
         if mb:
             log(tr("Honkai Impact 3rd 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})", p0=len(mb), p1=", ".join(mb[:4])))

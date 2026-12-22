@@ -21,7 +21,7 @@ import re
 from .. import biped
 
 GAME = "genshin"
-ROOT = "Root"
+ROOT = "root"
 MARK_CLEANED = "riso_game_cleaned"            # ① 정리를 마쳤는지(아마추어 표식)
 
 _WRAP_RE = re.compile(r"^(?:NPC_)?Avatar_")                    # 감싸는 뼈
@@ -156,6 +156,8 @@ def rename_map(names, parents=None):
     out, used = {}, set(names)
     for n in names:
         new = tent[n]
+        if new and new.lower() == ROOT:            # 보조 뼈 'Bone_Root' 등 — 루트와 대소문자만 다른 이름을 만들지 않는다
+            new = ROOT
         if not new or new == n:
             continue
         cand, k = new, 2
@@ -255,11 +257,11 @@ def cleanup(arm, log=None):
     arm[MARK_CLEANED] = True
     out["deleted"], out["wrappers"] = len(dels), len(wraps)
     if log and make_root:
-        log(tr("Genshin 정리: Root가 없어 원점에 웨이트 없는 'Root' 본을 만들고 {p0}를 그 아래로 옮겼습니다", p0=bip))
+        log(tr("Genshin 정리: root가 없어 원점에 웨이트 없는 'root' 본을 만들고 {p0}를 그 아래로 옮겼습니다", p0=bip))
     if log:
         log(tr("Genshin 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(무기 뼈는 유지)", p0=len(dels)))
         if wraps:
-            log(tr("Genshin 정리: 감싸는 뼈 {p0}개 삭제 — Root를 Bip001의 부모로", p0=len(wraps)))
+            log(tr("Genshin 정리: 감싸는 뼈 {p0}개 삭제 — root를 Bip001의 부모로", p0=len(wraps)))
     return out
 
 
