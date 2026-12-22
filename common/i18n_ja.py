@@ -3512,6 +3512,21 @@ STRINGS = {
         'Honkai: Star Rail 名前整理: {p0} 個 → RISO の名前(体 · 指 · ツイスト · 補助ボーン)',
     '컨트롤 미지원(얼굴 등) — 뼈는 그대로 둡니다':
         'コントロール非対応(顔など) — ボーンはそのまま残します',
+    '바닥 맞추기 — 발에 붙은 정점을 찾지 못해 그대로 둡니다':
+        '床合わせ — 足に付いた頂点が見つからないため、そのままにします',
+    # ── 게임 에셋(Zenless Zone Zero) ──
+    'Zenless Zone Zero 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(얼굴 · 무기 · 메쉬가 붙은 뼈는 유지)':
+        'Zenless Zone Zero 整理: ウェイトのないゲームシステムボーンを {p0} 個削除(顔・武器・メッシュが付いたボーンは維持)',
+    'Zenless Zone Zero 정리: 감싸는 뼈 {p0}개 삭제({p1})':
+        'Zenless Zone Zero 整理: ラッパーボーンを {p0} 個削除({p1})',
+    "Zenless Zone Zero 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
+        "Zenless Zone Zero 整理: 原点にウェイトのない 'Root' ボーンを作成し、Bip001 をその下に移動しました",
+    'Zenless Zone Zero 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})':
+        'Zenless Zone Zero 整理: Bip001 の外にあるウェイト付きのまとまり {p0} 個を Root の下へ({p1})',
+    'Zenless Zone Zero 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})':
+        'Zenless Zone Zero 整理: メッシュが直接付いたボーン {p0} 個をプロップに({p1})',
+    'Zenless Zone Zero 이름 정리: {p0}개 → RISO 이름(몸 · 트위스트 · 보조 뼈, 얼굴은 그대로)':
+        'Zenless Zone Zero 名前整理: {p0} 個 → RISO の名前(体・ツイスト・補助ボーン、顔はそのまま)',
     # ── 게임 에셋(Honkai Impact 3rd) ──
     'Honkai Impact 3rd 정리: 붙어 있던 애니메이션({p0})의 연결을 끊고 바인드 자세로 되돌렸습니다(애니메이션 데이터는 파일에 남김)':
         'Honkai Impact 3rd 整理: 付いていたアニメーション({p0})の接続を外し、バインドポーズに戻しました(アニメーションデータはファイルに残ります)',

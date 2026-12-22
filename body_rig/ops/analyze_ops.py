@@ -85,6 +85,8 @@ def _make_reader(scene, arm):
     if game is not None:                       # 게임 에셋 — 그 게임의 이름표로 보이는 창(몸은 Biped 규칙)
         if arm.get(biped.MARK_RENAMED):        # ③ 뒤 — 이미 RISO 이름이라 이름표를 다시 씌우지 않음
             reader.twist_tree = True           # 트위스트는 계속 가지째 모음
+            if hasattr(game, "post_reader"):   # 얼굴 묶음이 파일마다 다른 게임(젠존제) — 게임이 직접 설정
+                return game.post_reader(reader, arm)
             reader.no_ctrl_roots = getattr(game.AliasReader, "no_ctrl_roots", ())   # 얼굴 등 컨트롤 미지원 묶음도 계속
             reader.prop_names = set(arm.get(getattr(game, "MARK_MESH_PROPS", ""), []) or [])  # 메쉬 붙은 뼈 = 프랍
             return reader
@@ -509,8 +511,16 @@ class RISO_OT_mixamo_generalize(bpy.types.Operator):
                          else None)
             feet = nz.foot_bones_from(comps) or [f"{n}_{s}" for n in ("foot", "toe", "toe_end", "ball")
                                                  for s in ("l", "r")]
-            # 바닥 맞추기는 Custom만(Maya판 프로필 ground_align — Custom만 True). Mixamo·Tripo는 위치 그대로
-            dz = nz.ground_align(arm, feet, real_root, lg) if pf == "custom" else 0.0
+            # 바닥 맞추기는 Custom · 게임 에셋(Maya판 프로필 ground_align). Mixamo · Tripo는 위치 그대로.
+            # 게임 에셋: 발 아래 보조 본까지 발로 보고(프랍 제외), 발 정점이 없으면 메시 전체로 넘어가지 않고 그대로 둔다
+            if pf == "custom":
+                dz = nz.ground_align(arm, feet, real_root, lg)
+            elif pf == "game":
+                all_comps = [dict(type=c.comp_type, side=c.side, name=c.comp_name,      # 꺼진 프랍도 발에서 빼게 전체로
+                                  joints=[j.name for j in c.joints]) for c in st.components]
+                dz = nz.ground_align(arm, nz.game_foot_bones(arm, all_comps) or feet, real_root, lg, whole_mesh=False)
+            else:
+                dz = 0.0
             if pf != "mixamo":                          # 언리얼 IK 본 정리(Maya판: Custom·Biped·Tripo)
                 nz.align_ik_bones(arm, real_root, lg, up)
             arm[nz.MARK_UP_AXIS] = up                   # 어떤 업벡터로 만들었는지(엔진용 FBX 내보내기·빌드 내역)

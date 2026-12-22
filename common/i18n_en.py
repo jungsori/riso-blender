@@ -3512,6 +3512,21 @@ STRINGS = {
         'Honkai: Star Rail rename: {p0} bones → RISO names (body · fingers · twist · helper bones)',
     '컨트롤 미지원(얼굴 등) — 뼈는 그대로 둡니다':
         'No controls (face etc.) — the bones are kept as they are',
+    '바닥 맞추기 — 발에 붙은 정점을 찾지 못해 그대로 둡니다':
+        'Ground alignment — no vertices attached to the feet were found, so the position is left as is',
+    # ── 게임 에셋(Zenless Zone Zero) ──
+    'Zenless Zone Zero 정리: 웨이트 없는 게임 시스템 뼈 {p0}개 삭제(얼굴 · 무기 · 메쉬가 붙은 뼈는 유지)':
+        'Zenless Zone Zero cleanup: deleted {p0} unweighted game system bones (face, weapon and mesh-attached bones kept)',
+    'Zenless Zone Zero 정리: 감싸는 뼈 {p0}개 삭제({p1})':
+        'Zenless Zone Zero cleanup: deleted {p0} wrapper bones ({p1})',
+    "Zenless Zone Zero 정리: 원점에 웨이트 없는 'Root' 본을 만들고 Bip001을 그 아래로 옮겼습니다":
+        "Zenless Zone Zero cleanup: created an unweighted 'Root' bone at the origin and moved Bip001 under it",
+    'Zenless Zone Zero 정리: Bip001 밖의 웨이트 있는 묶음 {p0}개를 Root 아래로({p1})':
+        'Zenless Zone Zero cleanup: moved {p0} weighted groups outside Bip001 under Root ({p1})',
+    'Zenless Zone Zero 정리: 메쉬가 직접 붙은 뼈 {p0}개를 프랍으로({p1})':
+        'Zenless Zone Zero cleanup: {p0} bones with directly attached meshes set as props ({p1})',
+    'Zenless Zone Zero 이름 정리: {p0}개 → RISO 이름(몸 · 트위스트 · 보조 뼈, 얼굴은 그대로)':
+        'Zenless Zone Zero rename: {p0} bones → RISO names (body · twist · helper bones; face unchanged)',
     # ── 게임 에셋(Honkai Impact 3rd) ──
     'Honkai Impact 3rd 정리: 붙어 있던 애니메이션({p0})의 연결을 끊고 바인드 자세로 되돌렸습니다(애니메이션 데이터는 파일에 남김)':
         'Honkai Impact 3rd cleanup: unlinked the attached animation ({p0}) and returned to the bind pose (the animation data stays in the file)',

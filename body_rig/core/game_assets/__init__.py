@@ -11,7 +11,7 @@
     is_prop(name)            — 무기(프랍) 뼈 — 지우지 않고 남김(Maya판 Prop Follow 설계용)
 게임 에셋의 몸 뼈대는 3ds Max Biped 규칙을 그대로 따르므로, ③ 일반화는 Biped 흐름을 쓴다.
 """
-from . import genshin, starrail, honkai3
+from . import genshin, starrail, honkai3, zzz
 
 PLATFORM = "game"                     # 아마추어 표식 riso_platform 값
 MARK_GAME = "riso_game_asset"         # 아마추어 표식 — 어떤 게임인지(소문자 키)
@@ -21,10 +21,11 @@ GAMES = (
     ("GENSHIN", "Genshin", genshin),
     ("STARRAIL", "Honkai: Star Rail", starrail),
     ("HONKAI3", "Honkai Impact 3rd", honkai3),
+    ("ZZZ", "Zenless Zone Zero", zzz),
 )
-# 자동 감지 순서 — Honkai 3rd를 Genshin보다 먼저(UI 모델의 Avatar_ 뼈를 Genshin 감싸는 뼈로 오인하지 않게).
-# Honkai 3rd 감지는 전용 표시 뼈가 있어야만 참이라 Genshin · 일반 Biped를 잡지 않는다.
-_DETECT_ORDER = ("HONKAI3", "GENSHIN", "STARRAIL")
+# 자동 감지 순서 — 젠존제(Avatar_<Female|Male>_SizeNN_)를 맨 앞, 그다음 Honkai 3rd, Genshin
+# (모두 Avatar_로 시작하는 감싸는 뼈가 있어, 좁은 표시부터 본다). 각 감지는 전용 표시 뼈가 있어야만 참.
+_DETECT_ORDER = ("ZZZ", "HONKAI3", "GENSHIN", "STARRAIL")
 
 
 def module_of(key: str):

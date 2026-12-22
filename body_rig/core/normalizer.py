@@ -1007,8 +1007,9 @@ def protect_restore(records, shift_z: float, log: LogFn = _nolog) -> int:
     return len(records)
 
 
-def measure_ground(arm, foot_bones, log: LogFn = _nolog):
-    """바닥 높이(z). 발 본에 웨이트 0.5 이상 정점 중 최저점, 없으면 메시 전체 최저점."""
+def measure_ground(arm, foot_bones, log: LogFn = _nolog, whole_mesh=True):
+    """바닥 높이(z). 발 본에 웨이트 0.5 이상 정점 중 최저점, 없으면 메시 전체 최저점.
+    whole_mesh=False(게임 에셋)면 메시 전체로 넘어가지 않고 (None, None) — 효과 · 무기 메시가 멀리 있는 경우가 많아서."""
     meshes = skinned_meshes(arm)
     if not meshes:
         return None, None
@@ -1024,6 +1025,8 @@ def measure_ground(arm, foot_bones, log: LogFn = _nolog):
                 z = (mw @ v.co).z
                 if low is None or z < low:
                     low = z
+    if low is None and not whole_mesh:
+        return None, None
     if low is None:
         src = tr("메쉬 전체(발 웨이트를 못 찾음)")
         for ob in meshes:
@@ -1094,11 +1097,14 @@ def align_ik_bones(arm, root_bone, log: LogFn = _nolog, up_axis="Z"):
         bpy.ops.object.mode_set(mode='OBJECT')
 
 
-def ground_align(arm, foot_bones, root_bone, log: LogFn = _nolog) -> float:
+def ground_align(arm, foot_bones, root_bone, log: LogFn = _nolog, whole_mesh=True) -> float:
     """root 본을 뺀 뼈대와 스킨 메시(셰이프 키 포함)를 위아래로 옮겨 바닥을 z=0에.
-    root가 아마추어 오브젝트(가상 null)면 root_bone=None → 본 전체를 옮긴다. 이동량을 반환."""
-    low, src = measure_ground(arm, set(foot_bones), log)
+    root가 아마추어 오브젝트(가상 null)면 root_bone=None → 본 전체를 옮긴다. 이동량을 반환.
+    whole_mesh=False(게임 에셋): 발 정점을 못 찾으면 옮기지 않는다."""
+    low, src = measure_ground(arm, set(foot_bones), log, whole_mesh)
     if low is None:
+        if not whole_mesh:
+            log(tr("바닥 맞추기 — 발에 붙은 정점을 찾지 못해 그대로 둡니다"))
         return 0.0
     if abs(low) < GROUND_EPS:
         log(tr("바닥 맞추기 — 이미 바닥입니다(가장 낮은 점 z={p0:.4f})", p0=low))
@@ -1146,6 +1152,20 @@ def verify_generalized(arm, root_bone, log: LogFn = _nolog) -> bool:
     if ok:
         log(tr("검증: 아마추어·메시 트랜스폼과 root 위치가 정상입니다"))
     return ok
+
+
+def game_foot_bones(arm, comps):
+    """게임 에셋의 발 본 — 다리의 foot · toe와 그 아래 모든 본(발 피부가 보조 본에 실린 경우, 예: 젠존제 Skn_L_Pes_*).
+    프랍(무기) 본은 뺀다(발 근처 무기 메시가 바닥을 끌어내리지 않게)."""
+    props = {j for c in comps or [] if c["type"] == "prop" for j in c["joints"]}
+    out, stack = [], [n for n in foot_bones_from(comps) if n in arm.data.bones]
+    while stack:
+        n = stack.pop()
+        if n in props or n in out:
+            continue
+        out.append(n)
+        stack.extend(c.name for c in arm.data.bones[n].children)
+    return out
 
 
 def foot_bones_from(comps):
