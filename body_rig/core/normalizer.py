@@ -607,8 +607,9 @@ MARK_ORIENT_PLATFORM = "riso_orient_platform"
 # Tripo는 Custom과 같은 규칙(구분할 이름 단서가 없어 Custom으로 합침)
 # custom·tripo 5: 손가락 굽힘 평면 보정 조건 강화(FINGER_BEND_MIN_DEG·FINGER_BEND_MAX_DEV_DEG)
 # custom·tripo·biped 6: 언리얼 IK 본 정리(IK root = root 자리·방향, 자손 = IK root 방향, 바닥 맞추기에서 IK root 제외)
-RULE_VERSIONS = {"mixamo": ORIENT_RULES_VERSION, "custom": 6, "tripo": 6, "biped": 6,
-                 "game": 6}   # Biped = Custom 규칙(③에서 이름만 먼저) · 게임 에셋 = Biped 흐름
+# custom·tripo·biped·game 7: 네 손가락의 굽힘 평면 보정을 7°부터(엄지는 15° 그대로)
+RULE_VERSIONS = {"mixamo": ORIENT_RULES_VERSION, "custom": 7, "tripo": 7, "biped": 7,
+                 "game": 7}   # Biped = Custom 규칙(③에서 이름만 먼저) · 게임 에셋 = Biped 흐름
 ROOT_LENGTH_RATIO = 0.25          # root 본 길이 = pelvis(또는 COG) 높이 × 이 값
 
 
@@ -813,11 +814,14 @@ _TANGENT_KEYS = ("skirt", "dress", "hair")
 # 달라지고 엄지는 손바닥 쪽 규칙에서 70°까지 어긋났다(실제 리그 진단). 그래서
 #   ① 마디 사이 각이 FINGER_BEND_MIN_DEG 이상(그리고 180 − MIN 이하)일 때만 굽힘 평면을 쓰고
 #   ② 그때도 굽힘 법선이 손 기준 축과 FINGER_BEND_MAX_DEV_DEG 넘게 다르면 손 기준 축을 쓴다.
-FINGER_BEND_MIN_DEG = 15.0           # Maya판: 4.6
+# 네 손가락은 7°부터 — 게임 캐릭터 325명의 왼손에서 7~15° 굽힘은 손 기준 축과 최대 22° 차이로 방향이 튀지 않았고,
+# 벌어진 손(검지 8°·축 차이 16°)은 보정이 없으면 굽힐 때 옆으로 쓸렸다. 엄지는 같은 구간에서 38°까지 벌어져 15° 그대로.
+FINGER_BEND_MIN_DEG = 7.0
+THUMB_BEND_MIN_DEG = 15.0
 FINGER_BEND_MAX_DEV_DEG = 45.0       # Maya판: 180(검사 없음)
 
 
-def _finger_bend_up(up: Vector, pts) -> Vector:
+def _finger_bend_up(up: Vector, pts, thumb=False) -> Vector:
     """Maya판 finger_bend_up — 손가락 굽힘 평면 법선(부호는 up 쪽). 조건(위 상수)을 못 넘으면 up 그대로."""
     import math
     if up is None or not pts or len(pts) < 3 or any(p is None for p in pts[:3]):
@@ -826,7 +830,8 @@ def _finger_bend_up(up: Vector, pts) -> Vector:
     if a.length < 1e-6 or b.length < 1e-6:
         return up
     bend = math.degrees(a.angle(b))
-    if bend < FINGER_BEND_MIN_DEG or bend > 180.0 - FINGER_BEND_MIN_DEG:     # 거의 곧음·거의 되접힘(Maya판과 같음)
+    lim = THUMB_BEND_MIN_DEG if thumb else FINGER_BEND_MIN_DEG
+    if bend < lim or bend > 180.0 - lim:     # 거의 곧음·거의 되접힘(Maya판과 같음)
         return up
     n = a.cross(b).normalized()
     if n.dot(up) < 0:
@@ -918,7 +923,7 @@ def custom_specs_builder(comps, up_axis="Z"):
                 if refs is not None:
                     across, fwd = refs
                     up = fwd.cross(across) if kind == "thumb" else (across if side != "R" else -across)
-                    up = _finger_bend_up(up, [H(j) for j in js[:3]])
+                    up = _finger_bend_up(up, [H(j) for j in js[:3]], kind == "thumb")
                 else:
                     up = fallback
                 for i, j in enumerate(js):
