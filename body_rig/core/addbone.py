@@ -12,6 +12,7 @@ UI 상태(Maya판 UI 인스턴스 변수) — scene.riso.addbone_state(JSON)에 
   merge_seen     후보를 처음 본 애드본 구성(바뀌면 묶기를 전부 다시 켬)
   independent    '독립 그룹' 칩을 켠 단독 체인 그룹               ← _addbone_independent
   set_off        'Set_CTRL 생성'을 끈 그룹                          ← _addbone_group_set_state(False)
+                 단독 체인 묶음은 SOLO_SET("Addbone_Set")으로 들어감
   subdivide      그룹 → '세부 그룹'(속성 세분화) 켬/끔             ← _addbone_subdivide_state
   override       멤버 키 → 세부 그룹 배정(번호뿐인 그룹)           ← _addbone_subkey_override
   custom_sub     그룹 → 사용자가 추가한 세부 그룹 이름들          ← _addbone_custom_subgroups
@@ -187,6 +188,7 @@ def ik_capable(comp, extras, arm) -> bool:
 
 
 # ── UI 상태 ─────────────────────────────────────────────
+SOLO_SET = "Addbone_Set"       # 단독 체인 묶음(공용 Addbone_Set_CTRL)의 set_off 키
 _DEFAULT = dict(merge_off=[], merge_seen="", independent=[], set_off=[], subdivide={}, override={},
                 custom_sub={}, hidden_auto={}, sk_ik={})
 
@@ -289,6 +291,8 @@ def ik_on(lay, comp, arm) -> bool:
     gk = next((g for g, cs in lay["groups"].items() if comp in cs), None)
     if gk is not None and lay["is_group"](gk) and not lay["has_set"].get(gk, False):
         return False
+    if gk is not None and not lay["is_group"](gk) and SOLO_SET in lay["state"]["set_off"]:
+        return False                               # 단독 체인 — 공용 Addbone_Set_CTRL을 끔
     return bool(v[0])
 
 

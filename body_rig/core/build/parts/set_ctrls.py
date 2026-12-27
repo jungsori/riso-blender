@@ -95,9 +95,9 @@ class SetPart:
         else:
             base_w = Vector((0.0, 0.0, 0.0))
         base = mw_inv @ base_w
-        # 슬롯: Addbone_Set(단독이 있으면) → 그룹(Set_CTRL 켜짐 + 체인 있음) 등장 순서
+        # 슬롯: Addbone_Set(단독이 있고 Set_CTRL 켜짐) → 그룹(Set_CTRL 켜짐 + 체인 있음) 등장 순서
         slots = []
-        if lay["standalone"]:
+        if lay["standalone"] and ab.SOLO_SET not in lay["state"]["set_off"]:
             slots.append(("addbone_set", "Addbone_Set_CTRL", None))
         for gk, cs in lay["groups"].items():
             if lay["is_group"](gk) and gk not in lay["state"]["set_off"] \
@@ -193,6 +193,8 @@ class SetPart:
                 ctx.log(tr("빌드: Addbone 그룹 {p0} — 체인이 없어 Set_CTRL 생략", p0=gk))
             elif lay["is_group"](gk) and gk in lay["state"]["set_off"]:
                 ctx.log(tr("빌드: Addbone 그룹 {p0} — Set_CTRL 생성 꺼짐(FK만, IK 미지원)", p0=gk))
+        if lay["standalone"] and ab.SOLO_SET in lay["state"]["set_off"]:
+            ctx.log(tr("빌드: Addbone 그룹 {p0} — Set_CTRL 생성 꺼짐(FK만, IK 미지원)", p0=ab.SOLO_SET))
 
     # ── Pose ───────────────────────────────────────────────
     def pose(self, ctx):

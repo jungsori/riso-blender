@@ -354,7 +354,7 @@ def _draw_section(layout, st, states, sec, depth=0):
         fix = hd.row(align=True)
         fix.alignment = 'LEFT'
     if comps:                                        # 개수와 상관없이 같은 모양(애드본 기준 아이콘 버튼)
-        on = all(c.enabled for c in comps)
+        on = any(c.enabled for c in comps)           # 하나라도 켜져 있으면 켜짐 — 일부만 끈 묶음을 통째로 흐리지 않음
         op = fix.operator("riso.toggle_section", text="", emboss=False,
                           icon='CHECKBOX_HLT' if on else 'CHECKBOX_DEHLT')
         op.section, op.value = sec["id"], not on
@@ -1373,7 +1373,7 @@ def _draw_addbone_group(bd, st, gk):
     돌려주는 값 = 셰이프·색 칸을 켤지(Set_CTRL 생성을 끄면 회색)."""
     ab, lay = _ab_layout(st)
     arm = getattr(st, "armature", None)
-    single = gk == "Addbone_Set"
+    single = gk == ab.SOLO_SET
     comps = lay["standalone"] if single else lay["groups"].get(gk, [])
     mk = ab.member_key
     if not single and all(len(lay["eff"][c.name]) < 2 for c in comps):
@@ -1381,11 +1381,10 @@ def _draw_addbone_group(bd, st, gk):
             bd.label(text=tr("웨이트 없음 — 미지원(빌드하지 않습니다)"), icon='ERROR')
         return True
     s = lay["state"]
-    set_on = single or gk not in s["set_off"]
-    if not single:
-        row = bd.split(factor=0.4)
-        row.label(text=tr("Set_CTRL 생성"))
-        _ab_toggle(row, "set", gk, set_on, "")
+    set_on = gk not in s["set_off"]                    # 제목 줄 체크(체인 생성)와 따로 — 끄면 Set_CTRL만 빠짐
+    row = bd.split(factor=0.4)
+    row.label(text=tr("Set_CTRL 생성"))
+    _ab_toggle(row, "set", gk, set_on, "")
     col = bd.column()
     col.active = set_on
     spatial = None if single else lay["spatial_groups"].get(gk)
